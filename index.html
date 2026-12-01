@@ -43,7 +43,7 @@ button{cursor:pointer}
 #map{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--bg);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #map.dragging{cursor:grabbing}
 #map.placing{cursor:crosshair}
-#layer{position:absolute;left:0;top:0;transform-origin:0 0}
+#cv{position:absolute;left:0;top:0;pointer-events:none;display:block}
 #kv{position:absolute;left:0;top:0;width:2946px;height:2385px;overflow:hidden;background:#F4F5F3}
 #kv div{position:absolute;left:0;top:0}
 #kv img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none;opacity:0;transition:opacity .25s}
@@ -262,12 +262,7 @@ body.planning nav.tabs,body.planning #scale{display:none!important}
 <div id="map" aria-label="Karta. Dra för att flytta, nyp eller scrolla för att zooma.">
   <div id="loading" hidden>Laddar kartan…</div>
   <div id="rot">
-  <div id="layer">
-    <div id="kv" role="img" aria-label="Bakgrundskarta från Kartverket"><div id="kvLo"></div><div id="kvHi"></div></div>
-    <svg id="trailSvg" width="2946" height="2385" viewBox="0 0 2946 2385"></svg>
-    <svg id="poiSvg" width="2946" height="2385" viewBox="0 0 2946 2385"></svg>
-    <svg id="trackSvg" width="2946" height="2385" viewBox="0 0 2946 2385"></svg>
-  </div>
+  <canvas id="cv" aria-label="Karta med skidspår och platser"></canvas>
   <div id="pins"></div>
   <div id="me" hidden><div class="acc"></div><div class="cone" hidden></div><div class="dot"></div><div class="arrow"><svg viewBox="0 0 40 40"><path d="M20 3 35 36 20 28 5 36z" fill="var(--gps)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
   <svg id="screenSvg"></svg>
@@ -363,7 +358,7 @@ const catOf=it=>CAT[it.cat]||CAT.ovrigt;
 const catShort=c=>c.s||c.n;
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $=s=>document.querySelector(s);
-const mapEl=$("#map"),layer=$("#layer"),pinsEl=$("#pins"),meEl=$("#me"),sSvg=$("#screenSvg"),tSvg=$("#trackSvg"),pSvg=$("#poiSvg");
+const mapEl=$("#map"),pinsEl=$("#pins"),meEl=$("#me"),sSvg=$("#screenSvg");
 const sheetEl=$("#sheet"),sheetBody=$("#sheetBody");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -382,7 +377,7 @@ let DATA=parseData(JSON.parse(document.getElementById("platser").textContent))||
 
 /* ---------- personal data (stored in this browser) ---------- */
 function emptyState(){return {v:1,updatedAt:0,calib:[],own:[],edits:{},hidden:[],tracks:[],routes:[],activeRoute:null,recording:null,pendingRide:null,
-  filter:{off:[],stars:false,labels:true,lines:true,trails:true,base:"topograatone"},shift:null};}
+  filter:{off:[],byOff:[],stars:false,labels:true,lines:true,trails:true,base:"topograatone"},shift:null};}
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){const e=emptyState();const r=Object.assign(e,s);r.filter=Object.assign(emptyState().filter,s.filter||{});return r;}}catch(e){}return emptyState();}
 let warnedFull=false;
 function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));return true;}catch(e){if(!warnedFull){warnedFull=true;setTimeout(()=>toast("Lagringen i webbläsaren är full. Exportera och ta bort gamla turer eller rutter.",6000),0);}return false;}}
@@ -421,6 +416,7 @@ function isShown(it){
   const f=state.filter;
   if(f.off.includes(it.cat))return false;
   if(f.stars&&!(it.stars>0)&&it.cat!=="hytta")return false;
+  if(f.byOff&&f.byOff.length&&f.byOff.includes(byLabel(it)))return false;
   return true;
 }
 
@@ -546,18 +542,8 @@ function itemBox(it){
   return it._bb=[x0,y0,x1,y1];
 }
 function flatD(f,close){let d="M"+f[0]+" "+f[1];for(let k=2;k<f.length;k+=2)d+="L"+f[k]+" "+f[k+1];return close?d+"Z":d;}
-function buildPoiSvg(){
-  let lines="",areas="",dash="",top="";
-  const sel=selectedId;
-  for(const it of ITEMS){
-    if(!isShown(it))continue;const c=catOf(it),s=it.id===sel?" sel":"";
-    for(const a of it.areas||[])areas+='<path class="ar'+s+'" style="--c:'+c.c+'" d="'+flatD(a,true)+'"/>';
-    if(state.filter.lines||it.cat==="birken"||it.id===sel)
-      for(const f of it._lines){const p='<path class="ln'+(it.cat==="birken"?" birken":"")+s+'" style="--c:'+c.c+'" d="'+flatD(f)+'"/>';if(s)top+=p;else lines+=p;}
-    for(const f of it.dashed||[])dash+='<path class="dash" d="'+flatD(f)+'"/>';
-  }
-  pSvg.innerHTML=areas+lines+dash+top;
-}
+/* lines and areas are drawn on the canvas, see drawMap */
+function buildPoiSvg(){}
 function rebuildPins(){
   const ids=new Set();
   for(const it of ITEMS){
@@ -575,7 +561,7 @@ function rebuildPins(){
     n.hidden=!isShown(it);n._it=it;
   }
   for(const [id,n] of poiNodes){if(!ids.has(id)){n.remove();poiNodes.delete(id);}}
-  buildPoiSvg();layoutDirty=true;
+  layoutDirty=true;requestRender();
 }
 function labelPriority(it){return (it.id===selectedId?1e4:0)+(it.cat==="hytta"?5000:0)+(it.stars||0)*300+(it.builtin?0:200)+(it._lines.length?60:0)+(it.cat==="koll"?40:0);}
 function mkRadius(it){const c=catOf(it);return it.cat==="hytta"?20:it.cat==="selfie"?12:c.icon?16:9;}
@@ -601,15 +587,10 @@ function layoutLabels(){
     else lb.classList.remove("on");
   }
 }
-function updatePoiStyle(){
-  const s=view.s,u=v=>(v/s).toFixed(3)+"px";
-  const st=pSvg.style;st.setProperty("--pw",u(7));st.setProperty("--psw",u(10));st.setProperty("--bw",u(5));st.setProperty("--aw",u(1.5));st.setProperty("--dw",u(3.5));
-  st.setProperty("--bd",(7/s).toFixed(2)+" "+(4/s).toFixed(2));st.setProperty("--dd",(8/s).toFixed(2)+" "+(5/s).toFixed(2));
-}
-
-/* routes and recorded tours */
-function segPathOf(segs){return segs.filter(s=>s.length>1).map(s=>"M"+s.map(p=>{const q=toPx(p[0],p[1]);return q[0].toFixed(1)+" "+q[1].toFixed(1);}).join("L")).join("");}
-function grp(cls,d){return d?'<g class="'+cls+'"><path class="case" d="'+d+'"/><path class="line" d="'+d+'"/></g>':"";}
+/* routes and recorded tours, kept as canvas paths in map units */
+const pathCache=new WeakMap();
+function flatPath(f,close){let p=pathCache.get(f);if(p)return p;p=new Path2D();p.moveTo(f[0],f[1]);for(let k=2;k<f.length;k+=2)p.lineTo(f[k],f[k+1]);if(close)p.closePath();pathCache.set(f,p);return p;}
+function segPath(segs){const p=new Path2D();let any=false;for(const s of segs){if(s.length<2)continue;s.forEach((q,i)=>{const v=toPx(q[0],q[1]);if(i)p.lineTo(v[0],v[1]);else p.moveTo(v[0],v[1]);});any=true;}return any?p:null;}
 function arrowsAlong(P,D,size){
   let d="",next=D*0.5,acc=0;
   for(let k=2;k<P.length;k+=2){
@@ -622,29 +603,26 @@ function arrowsAlong(P,D,size){
   }
   return d;
 }
-let routePx=[],lastArrowS=0;
+let routePx=[],lastArrowS=0,trackPaths=[],arrowPath=null,recPath=null;
 function buildTracks(){
-  if(!T){tSvg.innerHTML="";routePx=[];return;}
-  let html="";routePx=[];
-  for(const t of state.tracks||[]){if(t.visible)html+=grp("trk",segPathOf(t.segs));}
-  for(const r of state.routes||[]){if(r.visible===false)continue;html+=grp("route"+(r.id===state.activeRoute?" active":""),segPathOf(r.segs));
+  trackPaths=[];routePx=[];arrowPath=null;
+  if(!T){buildRec();requestRender();return;}
+  for(const t of state.tracks||[]){if(t.visible){const p=segPath(t.segs);if(p)trackPaths.push({k:"trk",p});}}
+  for(const r of state.routes||[]){if(r.visible===false)continue;const p=segPath(r.segs);if(p)trackPaths.push({k:r.id===state.activeRoute?"act":"route",p});
     for(const s of r.segs){if(s.length<2)continue;const P=[];for(const q of s){const v=toPx(q[0],q[1]);P.push(v[0],v[1]);}routePx.push(P);}}
-  tSvg.innerHTML=html+'<g id="gArr"></g><g id="gRec"></g>';buildArrows();buildRec();
+  buildArrows();buildRec();requestRender();
 }
 function buildArrows(){
-  const g=tSvg.querySelector("#gArr");if(!g)return;lastArrowS=view.s;
-  if(!routePx.length){g.innerHTML="";return;}
-  const s=view.s,D=95/s,size=Math.max(10,routeW*1.6)/s,w=Math.max(2,routeW*0.4)/s;
-  const d=routePx.map(P=>arrowsAlong(P,D,size)).join("");
-  g.innerHTML=d?'<path d="'+d+'" fill="none" stroke="#151515" stroke-width="'+w.toFixed(3)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>':"";
+  lastArrowS=view.s;arrowPath=null;if(!routePx.length)return;
+  const s=view.s,d=routePx.map(P=>arrowsAlong(P,95/s,Math.max(10,routeW*1.6)/s)).join("");
+  if(d)arrowPath=new Path2D(d);
 }
-function buildRec(){const g=tSvg.querySelector("#gRec");if(!g)return;g.innerHTML=state.recording&&T?grp("rec",segPathOf(state.recording.segs)):"";}
+function buildRec(){recPath=state.recording&&T?segPath(state.recording.segs):null;requestRender();}
 
 /* base map: Kartverket's open topographic map (CC BY 4.0), fetched as web-mercator tiles and laid into the map
    through the calibration, so trails, places and GPS stay where they are */
 const KV_URL=(layer,z,x,y)=>"https://cache.kartverket.no/v1/wmts/1.0.0/"+layer+"/default/webmercator/"+z+"/"+y+"/"+x+".png";
 const KV_LO=11,KV_MAX=17;
-const kvLo=$("#kvLo"),kvHi=$("#kvHi");
 const kvNodes={lo:new Map(),hi:new Map()};let kvKey="",kvBounds=null,kvLayer="",kvFails=0,kvOk=0,kvWarned=false;
 const lng2t=(lng,z)=>(lng+180)/360*Math.pow(2,z);
 const lat2t=(lat,z)=>{const r=lat*DR;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
@@ -655,21 +633,21 @@ function kvBox(x0,y0,x1,y1){/* map-unit box -> lat/lng box */
   return [Math.min(...cs.map(c=>c[0])),Math.min(...cs.map(c=>c[1])),Math.max(...cs.map(c=>c[0])),Math.max(...cs.map(c=>c[1]))];
 }
 function placeKv(n){
-  const z=n._z,x=n._x,y=n._y,e=0.004;
+  const z=n.z,x=n.x,y=n.y,e=0.002;
   const p0=toPx(t2lat(y-e,z),t2lng(x-e,z)),p1=toPx(t2lat(y-e,z),t2lng(x+1+e,z)),p3=toPx(t2lat(y+1+e,z),t2lng(x-e,z));
-  const k=1/256;
-  n.style.transform="matrix("+((p1[0]-p0[0])*k)+","+((p1[1]-p0[1])*k)+","+((p3[0]-p0[0])*k)+","+((p3[1]-p0[1])*k)+","+p0[0]+","+p0[1]+")";
+  const k=1/256;n.m=[(p1[0]-p0[0])*k,(p1[1]-p0[1])*k,(p3[0]-p0[0])*k,(p3[1]-p0[1])*k,p0[0],p0[1]];
 }
-function kvTile(set,parent,z,x,y){
+function kvTile(set,z,x,y){
   const k=z+"/"+x+"/"+y;let n=kvNodes[set].get(k);
-  if(!n){n=new Image();n.alt="";n.decoding="async";n.crossOrigin=null;n._z=z;n._x=x;n._y=y;placeKv(n);
-    n.addEventListener("load",()=>{kvOk++;n.classList.add("ok");if(set==="hi")requestRender();});
-    n.addEventListener("error",()=>{kvFails++;n._err=true;if(!kvWarned&&kvFails>6&&!kvOk){kvWarned=true;toast("Bakgrundskartan kunde inte laddas. Den kräver internet – spår och platser syns ändå.",5000);}requestRender();});
-    n.src=KV_URL(kvLayer,z,x,y);parent.appendChild(n);kvNodes[set].set(k,n);}
+  if(!n){const img=new Image();img.decoding="async";n={img,z,x,y,ok:false,err:false};placeKv(n);
+    img.onload=()=>{if(n.gone)return;kvOk++;n.ok=true;requestRender();};
+    img.onerror=()=>{if(n.gone)return;kvFails++;n.err=true;if(!kvWarned&&kvFails>6&&!kvOk){kvWarned=true;toast("Bakgrundskartan kunde inte laddas. Den kräver internet – spår och platser syns ändå.",5000);}requestRender();};
+    img.src=KV_URL(kvLayer,z,x,y);kvNodes[set].set(k,n);}
   return n;
 }
-function kvClear(){for(const s of ["lo","hi"]){for(const [,n] of kvNodes[s]){n.removeAttribute("src");n.remove();}kvNodes[s].clear();}kvKey="";kvBounds=null;}
-function kvRelayout(){for(const s of ["lo","hi"])for(const [,n] of kvNodes[s])placeKv(n);kvBounds=null;kvKey="";}
+function kvDrop(set,k){const n=kvNodes[set].get(k);if(!n)return;n.gone=true;n.img.onload=n.img.onerror=null;kvNodes[set].delete(k);}
+function kvClear(){for(const s of ["lo","hi"])for(const k of [...kvNodes[s].keys()])kvDrop(s,k);kvKey="";kvBounds=null;}
+function kvRelayout(){for(const s of ["lo","hi"])for(const [,n] of kvNodes[s])placeKv(n);kvBounds=null;kvKey="";requestRender();}
 function updateKv(){
   if(!T)return;
   const layerName=state.filter.base==="topo"?"topo":"topograatone";
@@ -677,11 +655,11 @@ function updateKv(){
   if(!kvBounds)kvBounds=kvBox(0,0,IMG_W,IMG_H);
   const B=kvBounds;
   if(!kvNodes.lo.size){const x0=Math.floor(lng2t(B[1],KV_LO)),x1=Math.floor(lng2t(B[3],KV_LO)),y0=Math.floor(lat2t(B[2],KV_LO)),y1=Math.floor(lat2t(B[0],KV_LO));
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)kvTile("lo",kvLo,KV_LO,x,y);}
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)kvTile("lo",KV_LO,x,y);}
   const dpr=Math.min(window.devicePixelRatio||1,2),lat=(B[0]+B[2])/2;
   let z=Math.ceil(Math.log2(0.85*view.s*T.ppm*dpr*156543.034*Math.cos(lat*DR)));
   z=Math.max(KV_LO,Math.min(KV_MAX,z));
-  if(z<=KV_LO){if(kvNodes.hi.size){for(const [,n] of kvNodes.hi){n.removeAttribute("src");n.remove();}kvNodes.hi.clear();kvKey="";}return;}
+  if(z<=KV_LO){if(kvNodes.hi.size){for(const k of [...kvNodes.hi.keys()])kvDrop("hi",k);kvKey="";}return;}
   const mg=80,cs=[toImg(-mg,-mg),toImg(W+mg,-mg),toImg(-mg,H+mg),toImg(W+mg,H+mg)];
   const ux0=Math.max(0,Math.min(...cs.map(c=>c[0]))),uy0=Math.max(0,Math.min(...cs.map(c=>c[1]))),ux1=Math.min(IMG_W,Math.max(...cs.map(c=>c[0]))),uy1=Math.min(IMG_H,Math.max(...cs.map(c=>c[1])));
   if(ux0>=ux1||uy0>=uy1)return;
@@ -692,27 +670,63 @@ function updateKv(){
   const key=z+":"+tx0+":"+tx1+":"+ty0+":"+ty1;
   const want=new Set();
   for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)want.add(z+"/"+x+"/"+y);
-  if(key!==kvKey){kvKey=key;for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)kvTile("hi",kvHi,z,x,y);}
+  if(key!==kvKey){kvKey=key;for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)kvTile("hi",z,x,y);}
   /* drop tiles of other zoom levels once the wanted ones have loaded */
-  let ready=true;for(const k of want){const n=kvNodes.hi.get(k);if(n&&!n.complete&&!n._err)ready=false;}
-  if(ready){for(const [k,n] of kvNodes.hi)if(!want.has(k)){n.removeAttribute("src");n.remove();kvNodes.hi.delete(k);}}
+  let ready=true;for(const k of want){const n=kvNodes.hi.get(k);if(n&&!n.ok&&!n.err)ready=false;}
+  if(ready){for(const k of [...kvNodes.hi.keys()])if(!want.has(k))kvDrop("hi",k);}
 }
 /* the trails, drawn from the trail network */
+let trailPath=null;
 function buildTrails(){
-  const N=getNet(),el=$("#trailSvg");if(!N){el.innerHTML="";return;}
-  let d="";for(const e of N.E){const p=e.pts;d+="M"+p[0].toFixed(1)+" "+p[1].toFixed(1);for(let k=2;k<p.length;k+=2)d+="L"+p[k].toFixed(1)+" "+p[k+1].toFixed(1);}
-  el.innerHTML='<path d="'+d+'"/>';
+  const N=getNet();trailPath=null;if(!N)return;const p=new Path2D();
+  for(const e of N.E){const q=e.pts;p.moveTo(q[0],q[1]);for(let k=2;k<q.length;k+=2)p.lineTo(q[k],q[k+1]);}
+  trailPath=p;requestRender();
 }
-let wcTimer=null,lastTrackW=0,routeW=5;
+/* everything under the markers is painted on one screen-sized canvas: only what is on screen costs memory,
+   however far you zoom out (the old full-size layer could make phones run out of memory and reload) */
+const cv=$("#cv"),cx=cv.getContext("2d");let cvDpr=1;
+function sizeCanvas(){cvDpr=Math.min(window.devicePixelRatio||1,3);const w=Math.max(1,Math.round(W*cvDpr)),h=Math.max(1,Math.round(H*cvDpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.width=W+"px";cv.style.height=H+"px";}}
+function setView(){const a=view.r*DR,c=Math.cos(a)*view.s*cvDpr,n=Math.sin(a)*view.s*cvDpr;cx.setTransform(c,n,-n,c,view.tx*cvDpr,view.ty*cvDpr);}
+function drawMap(){
+  sizeCanvas();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+  const s=view.s,u=v=>v/s;
+  cx.save();setView();cx.beginPath();cx.rect(0,0,IMG_W,IMG_H);cx.fillStyle="#F2F3F1";cx.fill();cx.clip();
+  for(const set of ["lo","hi"])for(const [,n] of kvNodes[set]){if(!n.ok)continue;cx.save();cx.transform(n.m[0],n.m[1],n.m[2],n.m[3],n.m[4],n.m[5]);cx.drawImage(n.img,0,0,256,256);cx.restore();}
+  cx.restore();
+  setView();cx.lineCap="round";cx.lineJoin="round";
+  if(state.filter.trails&&trailPath){cx.globalAlpha=.92;cx.strokeStyle="#E8261C";cx.lineWidth=u(Math.max(2.2,Math.min(4.2,1.6+s*0.45)));cx.stroke(trailPath);}
+  const sel=selectedId,top=[];
+  for(const it of ITEMS){
+    if(!isShown(it))continue;const c=catOf(it).c,isSel=it.id===sel;
+    for(const ar of it.areas||[]){const p=flatPath(ar,true);cx.globalAlpha=isSel?.45:.28;cx.fillStyle=c;cx.fill(p);cx.globalAlpha=isSel?1:.55;cx.strokeStyle=c;cx.lineWidth=u(1.5);cx.stroke(p);}
+    if(isSel){top.push(it);continue;}
+    if(state.filter.lines||it.cat==="birken")for(const f of it._lines)strokeItemLine(it,f,false,u);
+  }
+  for(const it of ITEMS){if(!isShown(it))continue;for(const f of it.dashed||[]){cx.globalAlpha=.95;cx.strokeStyle="#E3341C";cx.lineWidth=u(3.5);cx.setLineDash([u(8),u(5)]);cx.stroke(flatPath(f));cx.setLineDash([]);}}
+  for(const it of top)for(const f of it._lines)strokeItemLine(it,f,true,u);
+  const w=Math.max(2.5,Math.min(11,1.8*s));
+  for(const t of trackPaths){
+    if(t.k==="trk"){cx.globalAlpha=.3;cx.strokeStyle="#06222C";cx.lineWidth=u(w+1.2);cx.stroke(t.p);cx.globalAlpha=.75;cx.strokeStyle="#00B8E6";cx.lineWidth=u(w);cx.stroke(t.p);}
+    else{cx.globalAlpha=.4;cx.strokeStyle="#151515";cx.lineWidth=u(routeW+2);cx.stroke(t.p);cx.globalAlpha=t.k==="act"?.8:.55;cx.strokeStyle="#FFD60A";cx.lineWidth=u(routeW);cx.stroke(t.p);}
+  }
+  if(arrowPath){cx.globalAlpha=.8;cx.strokeStyle="#151515";cx.lineWidth=u(Math.max(2,routeW*0.4));cx.stroke(arrowPath);}
+  if(recPath){cx.globalAlpha=.3;cx.strokeStyle="#06222C";cx.lineWidth=u(w+1.2);cx.stroke(recPath);cx.globalAlpha=.85;cx.strokeStyle="#00B8E6";cx.lineWidth=u(w);cx.stroke(recPath);}
+  cx.globalAlpha=1;cx.setLineDash([]);
+}
+function strokeItemLine(it,f,isSel,u){
+  const p=flatPath(f);
+  if(it.cat==="birken"){cx.globalAlpha=isSel?1:.8;cx.strokeStyle="#F02BC8";cx.lineCap="butt";cx.lineWidth=u(isSel?9:5);cx.setLineDash([u(7),u(4)]);cx.stroke(p);cx.setLineDash([]);cx.lineCap="round";return;}
+  cx.globalAlpha=isSel?.85:.42;cx.strokeStyle=catOf(it).c;cx.lineWidth=u(isSel?10:7);cx.stroke(p);
+}
+let routeW=5;
 function render(){
   if(!W)return;
-  layer.style.willChange="transform";clearTimeout(wcTimer);wcTimer=setTimeout(()=>{layer.style.willChange="auto";},220);
-  layer.style.transform="translate("+view.tx+"px,"+view.ty+"px) rotate("+view.r+"deg) scale("+view.s+")";
   const nr=normDeg(view.r);northBtn.hidden=Math.abs(nr)<0.5;northNeedle.style.transform="rotate("+nr+"deg)";
   updateKv();
-  if(routePx.length&&Math.abs(view.s-lastArrowS)/view.s>0.12)setTimeout(buildArrows,0);
-  {const s=view.s;if(Math.abs(s-lastTrackW)/s>0.01){lastTrackW=s;const w=Math.max(2.5,Math.min(11,1.8*s));routeW=Math.max(3.5,Math.min(12,2.3*s));
-    const u=v=>(v/s).toFixed(3)+"px";$("#trailSvg").style.setProperty("--trw",u(Math.max(2.2,Math.min(4.2,1.6+s*0.45))));tSvg.style.setProperty("--tw",u(w));tSvg.style.setProperty("--tc",u(w+1.2));tSvg.style.setProperty("--rw",u(routeW));tSvg.style.setProperty("--rc",u(routeW+2));updatePoiStyle();}}
+  routeW=Math.max(3.5,Math.min(12,2.3*view.s));
+  if(routePx.length&&Math.abs(view.s-lastArrowS)/view.s>0.12)buildArrows();
+  drawMap();
   const key=view.s.toFixed(4)+"|"+view.r.toFixed(2)+"|"+W+"|"+H;
   if(layoutDirty||key!==layoutKey){layoutKey=key;layoutLabels();}
   for(const [,n] of poiNodes){if(n.hidden)continue;const q=toScreen(n._it.x,n._it.y);n.style.transform="translate("+q[0].toFixed(1)+"px,"+q[1].toFixed(1)+"px)";}
@@ -1308,7 +1322,7 @@ function offerDownload(filename,data,type){
 const safeName=s=>String(s).replace(/[^\wåäöÅÄÖøØæÆ\- ]+/g,"").trim().replace(/\s+/g,"-")||"spar";
 /* the published file everyone sees: Gustavs places with your changes and your own places */
 function publishData(){
-  const clean=it=>{const o={};for(const k of ["id","cat","name","note","x","y","stars","more","lines","areas","dashed","nopin"]){if(it[k]!=null&&it[k]!==""&&!(Array.isArray(it[k])&&!it[k].length))o[k]=it[k];}return o;};
+  const clean=it=>{const o={};for(const k of ["id","cat","name","note","x","y","stars","more","lines","areas","dashed","nopin","by","added"]){if(it[k]!=null&&it[k]!==""&&!(Array.isArray(it[k])&&!it[k].length))o[k]=it[k];}return o;};
   const calib=(state.calib.length>=2?state.calib:DATA.calib).map(calibOut);
   const out={v:1,title:DATA.title||"Sjusjoen by Hagström",updated:new Date().toISOString().slice(0,10),calib};const sh=curShift();if(sh.x||sh.y)out.shift={x:sh.x,y:sh.y};out.items=ITEMS.map(clean);return out;
 }
@@ -1371,7 +1385,10 @@ function legendHtml(){return '<ul class="legend">'+
   '<li><span class="ico">⭐</span>Riktigt fint enligt Gustav!</li>'+
   '<li><span class="ico">📷</span>Dags för selfie</li></ul>';}
 function hanvisning(){return '<p class="hint"><b>Hänvisningar:</b> Kartan skall alltid läsas tillsammans med aktuell spårstatus på <a href="'+SPORRAPPORT+'" target="_blank" rel="noopener">sporet.no</a>. Vissa markerade spår spåras sällan.</p>';}
-function pendingHtml(){const n=pendingCount();if(!n)return "";const gh=ghConf();
+function pendingHtml(){
+  if(!isAdmin()){const n=state.own.length;if(!n||!contribOn())return "";
+    return '<div class="status warn">'+(n===1?"1 plats":n+" platser")+' syns bara för dig. <div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="shareAll">Dela med alla</button></div></div>';}
+  const n=pendingCount();if(!n)return "";const gh=ghConf();
   return '<div class="status warn">Du har '+n+(n===1?" ändring":" ändringar")+' som bara syns för dig. <div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="'+(gh?"ghSave":"publish")+'">Spara för alla</button></div></div>';}
 function sortItems(list){
   const me=myPx();
@@ -1385,10 +1402,10 @@ function placeRows(q){
   list=sortItems(list);
   if(!list.length)return '<li><p class="hint" style="padding:12px 2px">'+(q?"Inget matchar “"+esc(q)+"”.":"Inget att visa med nuvarande filter.")+'</p></li>';
   return list.map(it=>{const c=catOf(it);let sub=catShort(c);const d=distTo(it);if(d!=null)sub+=" · "+fmtDist(d)+" bort";else if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));
-    if(!it.builtin)sub+=" · din";if(it.note)sub+=" · "+it.note;
+    if(!it.builtin)sub+=" · bara hos dig";else if(it.by)sub+=" · av "+it.by;if(it.note)sub+=" · "+it.note;
     return '<li><button class="row" data-act="openPin" data-id="'+esc(it.id)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+esc(it.name||c.n)+(it.stars?' <span class="stars">'+starStr(it.stars)+'</span>':"")+'</span><span class="t2">'+esc(sub)+"</span></span></button></li>";}).join("");
 }
-function filterCount(){const f=state.filter;return f.off.length+(f.stars?1:0);}
+function filterCount(){const f=state.filter;return f.off.length+(f.stars?1:0)+((f.byOff||[]).length?1:0);}
 function updateBadge(){const n=filterCount(),b=$("#layerBtn .badge");b.hidden=!n;b.textContent=n;}
 const SHEETS={
 intro(){return '<h2>Sjusjoen by Hagström</h2><p>Längdspåren runt hyttan, med Hagströms mycket officiella namn och ställen att ha koll på.</p>'+legendHtml()+
@@ -1397,17 +1414,22 @@ intro(){return '<h2>Sjusjoen by Hagström</h2><p>Längdspåren runt hyttan, med 
 platser(d){
   const q=d.q||"";const shown=ITEMS.filter(isShown).length,n=filterCount();
   return '<h2>Platser</h2><input class="search" id="pq" type="search" placeholder="Sök plats, t.ex. Motorvägen" value="'+esc(q)+'" autocomplete="off">'+
-  '<div class="btns" style="margin-top:10px"><button class="btn primary" data-act="newPin">+ Ny plats</button><button class="btn primary" data-act="newLine">✏️ Ny sträcka</button><button class="btn" data-act="openFilter">Filtrera'+(n?" ("+n+")":"")+'</button></div>'+pendingHtml()+
+  '<div class="btns" style="margin-top:10px"><button class="btn primary" data-act="newPin">+ Ny plats</button>'+(isAdmin()?'<button class="btn primary" data-act="newLine">✏️ Ny sträcka</button>':"")+'<button class="btn" data-act="openFilter">Filtrera'+(n?" ("+n+")":"")+'</button></div>'+pendingHtml()+
   '<p class="hint small" style="margin:8px 0 0">'+(q?"Söker bland alla "+ITEMS.length+" platser.":"Visar "+shown+" av "+ITEMS.length+" platser"+(gps&&T?", närmast först.":"."))+' Håll fingret på kartan för att lägga till en plats där.</p>'+
   '<ul class="list" id="plist">'+placeRows(q)+'</ul>'+
   (state.hidden.length?'<div class="btns"><button class="btn" data-act="showHidden">Borttagna platser ('+state.hidden.length+')</button></div>':"")+
-  '<h3>Dela kartan</h3><p class="hint">Dina ändringar sparas först bara i den här webbläsaren. '+(ghConf()?"Tryck <b>Spara för alla</b> så hamnar de på GitHub och alla ser dem.":"Koppla GitHub under Inställningar för att kunna spara direkt för alla.")+'</p>'+
-  '<div class="btns"><button class="btn" data-act="'+(ghConf()?"ghSave":"publish")+'">'+(ghConf()?"Spara för alla":"Publicera för alla…")+'</button>'+(T?'<button class="btn" data-act="exportPins">Exportera som GPX</button>':"")+'</div>';
+  (isAdmin()?'<h3>Dela kartan</h3><p class="hint">Dina ändringar sparas först bara i den här webbläsaren. Tryck <b>Spara för alla</b> så hamnar de på GitHub och alla ser dem.</p>'+
+   '<div class="btns"><button class="btn" data-act="ghSave">Spara för alla</button>'+(T?'<button class="btn" data-act="exportPins">Exportera som GPX</button>':"")+'</div>'
+  :'<h3>Lägga till platser</h3><p class="hint">'+(contribOn()?"Har du fått lösenordet till kartan kan du spara nya platser för alla, med ditt namn på. Andras platser kan bara den som sköter kartan ändra.":"Platser du lägger till sparas i den här webbläsaren och syns bara för dig.")+'</p>'+
+   (T?'<div class="btns"><button class="btn" data-act="exportPins">Exportera som GPX</button></div>':""));
 },
 filter(){
   const f=state.filter,cnt={};for(const it of ITEMS)cnt[it.cat]=(cnt[it.cat]||0)+1;
   const chips=CATS.filter(c=>cnt[c.id]).map(c=>'<button class="chip" data-act="togCat" data-cat="'+c.id+'" aria-pressed="'+!f.off.includes(c.id)+'"><span class="sw'+(c.lineOnly?" ln":"")+'" style="--c:'+c.c+'"></span>'+(c.icon?c.e+" ":"")+esc(catShort(c))+' <span class="n">'+cnt[c.id]+'</span></button>').join("");
-  return '<h2>Visa på kartan</h2><div class="chips">'+chips+'</div>'+
+  const by={};for(const it of ITEMS){const k=byLabel(it);by[k]=(by[k]||0)+1;}
+  const byKeys=Object.keys(by).sort((x,y)=>(x==="Gustavs karta"?-1:y==="Gustavs karta"?1:x.localeCompare(y,"sv")));
+  const byChips=byKeys.length>1?'<h3 style="margin-top:14px">Tillagd av</h3><div class="chips">'+byKeys.map(k=>'<button class="chip" data-act="togBy" data-by="'+esc(k)+'" aria-pressed="'+!(f.byOff||[]).includes(k)+'">'+(k==="Gustavs karta"?"🗺️ ":"👤 ")+esc(k)+' <span class="n">'+by[k]+'</span></button>').join("")+'</div>':"";
+  return '<h2>Visa på kartan</h2><div class="chips">'+chips+'</div>'+byChips+
   '<label class="toggle"><span>⭐ Bara riktigt fina enligt Gustav</span><input type="checkbox" data-tog="stars" '+(f.stars?"checked":"")+'></label>'+
   '<label class="toggle"><span>Namnskyltar på kartan</span><input type="checkbox" data-tog="labels" '+(f.labels?"checked":"")+'></label>'+
   '<label class="toggle"><span>Markerade sträckor</span><input type="checkbox" data-tog="lines" '+(f.lines?"checked":"")+'></label>'+
@@ -1418,7 +1440,9 @@ filter(){
 },
 pinView(d){
   const it=itemById(d.id);if(!it)return "<p>Platsen finns inte längre.</p>";const c=catOf(it);
-  let html='<h2>'+(c.icon?c.e+" ":"")+esc(it.name||c.n)+'</h2><div class="cathead" style="--c:'+c.c+'"><span class="sw"></span>'+esc(c.n)+(it.builtin?"":" · din plats")+(it.edited?" · ändrad av dig":"")+'</div>';
+  const admin=isAdmin(),mine=!it.builtin;
+  let html='<h2>'+(c.icon?c.e+" ":"")+esc(it.name||c.n)+'</h2><div class="cathead" style="--c:'+c.c+'"><span class="sw"></span>'+esc(c.n)+(mine?" · bara hos dig":"")+(it.edited?" · ändrad av dig":"")+'</div>';
+  if(it.by)html+='<p class="hint">👤 Tillagd av <b>'+esc(it.by)+'</b>'+(it.added?" · "+esc(new Date(it.added).toLocaleDateString("sv-SE",{day:"numeric",month:"short",year:"numeric"})):"")+'</p>';
   if(it.stars)html+='<p class="stars">'+"⭐".repeat(Math.min(3,it.stars))+' Riktigt fint enligt Gustav!</p>';
   if(it.note)html+="<p>"+esc(it.note).replace(/\n/g,"<br>")+"</p>";
   if(it._lines.length&&T)html+='<p class="hint">'+(it.cat==="birken"?"Markerad sträcka på kartan":"Sträckan")+' är cirka '+fmtDist(itemLen(it))+'.</p>';
@@ -1427,22 +1451,35 @@ pinView(d){
     html+='<p class="hint mono small">'+fmtLL(ll[0],ll[1])+(dd!=null?" · "+fmtDist(dd)+" bort":"")+'</p>';}
   html+='<div class="btns">';
   if(it._lines.length)html+='<button class="btn" data-act="showWhole">Visa hela sträckan</button>'+(T?'<button class="btn" data-act="lineRoute">Följ som rutt</button>':"");
-  if(!c.lineOnly||it.cat==="birken")html+='<button class="btn" data-act="drawLine">✏️ '+(it._lines.length?"Rita om sträckan":"Rita sträcka")+'</button>';
+  if(admin&&(!c.lineOnly||it.cat==="birken"))html+='<button class="btn" data-act="drawLine">✏️ '+(it._lines.length?"Rita om sträckan":"Rita sträcka")+'</button>';
   if(T&&!c.lineOnly){const ll=toLL(it.x,it.y);html+='<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+ll[0].toFixed(6)+","+ll[1].toFixed(6)+'">Vägbeskrivning</a><button class="btn" data-act="copyLL">Kopiera koordinater</button>';}
-  html+='</div><div class="btns"><button class="btn" data-act="editPin">Ändra</button>'+(!c.lineOnly&&!it.nopin?'<button class="btn" data-act="movePin">Flytta</button>':"")+'<button class="btn danger" data-act="delPin">Ta bort</button><button class="btn" data-act="backPins">Alla platser</button></div>';
-  if(it.builtin)html+='<p class="hint small">Ta bort och ändringar gäller bara i din webbläsare tills du publicerar. Borttagna platser kan alltid tas tillbaka.</p>';
+  html+='</div>';
+  if(mine&&!admin&&contribOn())html+='<div class="status warn">Den här platsen syns bara för dig.<div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="shareOne">Dela med alla</button></div></div>';
+  html+='<div class="btns">'+(admin||mine?'<button class="btn" data-act="editPin">Ändra</button>'+(!c.lineOnly&&!it.nopin?'<button class="btn" data-act="movePin">Flytta</button>':"")+'<button class="btn danger" data-act="delPin">Ta bort</button>':"")+'<button class="btn" data-act="backPins">Alla platser</button></div>';
+  if(admin&&it.builtin)html+='<p class="hint small">Ändringar gäller bara i din webbläsare tills du trycker Spara för alla. Borttagna platser kan alltid tas tillbaka.</p>';
   return html;
 },
 pinEdit(d){
-  const it=d.id?itemById(d.id):null;const cat=d.cat||(it&&it.cat)||"namn";const stars=d.stars!=null?d.stars:(it&&it.stars)||0;
-  const pick=CATS.filter(c=>!c.lineOnly||cat===c.id);
+  const it=d.id?itemById(d.id):null;const cat=d.cat||(it&&it.cat)||(isAdmin()?"namn":"koll");const stars=d.stars!=null?d.stars:(it&&it.stars)||0;
+  const contrib=!it&&!d.lines&&!isAdmin()&&contribOn(),me=contribMe();
+  const pick=CATS.filter(c=>(!c.lineOnly||cat===c.id)&&(isAdmin()||(c.id!=="hytta"&&c.id!=="namn")||c.id===cat));
   const lineInfo=d.lines&&T?'<div class="status ok">Sträcka på cirka '+fmtDist(d.lines.reduce((s,f)=>s+polyLenFlat(f),0)/T.ppm)+'. Ge den ett riktigt officiellt namn!</div>':"";
   return '<h2>'+(it?"Ändra plats":d.lines?"Ny sträcka":"Ny plats")+'</h2>'+lineInfo+'<label class="field"><span>Namn</span><input id="pinName" maxlength="80" placeholder="t.ex. Backen där Kian inte kom upp" value="'+esc(d.name!=null?d.name:it?it.name:"")+'"></label>'+
   '<div class="field"><span>Typ</span><div class="chips">'+pick.map(c=>'<button class="chip" data-act="pickCat" data-cat="'+c.id+'" aria-pressed="'+(c.id===cat)+'"><span class="sw" style="--c:'+c.c+'"></span>'+(c.icon?c.e+" ":"")+esc(catShort(c))+"</button>").join("")+'</div>'+
-  '<div class="chips"><button class="chip" data-act="togStar" aria-pressed="'+(stars>0)+'">⭐ Riktigt fint</button></div></div>'+
+  (isAdmin()||(it&&!it.builtin&&stars)?'<div class="chips"><button class="chip" data-act="togStar" aria-pressed="'+(stars>0)+'">⭐ Riktigt fint</button></div>':"")+'</div>'+
   '<label class="field"><span>Anteckning</span><textarea id="pinNote" maxlength="1000" placeholder="Vad ska man veta här?">'+esc(d.note!=null?d.note:it?it.note:"")+'</textarea></label>'+
-  '<div class="btns"><button class="btn primary wide" data-act="savePin">Spara</button><button class="btn" data-act="cancelPin">Avbryt</button></div>'+
+  (contrib?'<label class="field"><span>Ditt namn</span><input id="cName" maxlength="40" autocomplete="name" placeholder="t.ex. Regina" value="'+esc(me.name||"")+'"></label>'+
+    (me.pw&&!d.forcePw?'':'<label class="field"><span>Lösenord till kartan</span><input id="cPw" type="password" autocomplete="current-password" placeholder="Fått av Gustav"></label>')+
+    '<div class="btns"><button class="btn primary wide" data-act="contribNew">Spara för alla</button></div><div class="btns"><button class="btn" data-act="savePin">Spara bara för mig</button><button class="btn" data-act="cancelPin">Avbryt</button></div>'
+  :'<div class="btns"><button class="btn primary wide" data-act="savePin">Spara</button><button class="btn" data-act="cancelPin">Avbryt</button></div>')+
   (it&&it.builtin&&it.edited?'<div class="btns"><button class="btn" data-act="revertPin">Återställ Gustavs version</button></div>':"");
+},
+share(d){
+  const me=contribMe(),n=d.ids.length;
+  return '<h2>Dela med alla</h2><p>'+(n===1?"Platsen":n+" platser")+' sparas på kartan för alla, med ditt namn på. Bara den som sköter kartan kan ändra eller ta bort den sen.</p>'+
+  '<label class="field"><span>Ditt namn</span><input id="cName" maxlength="40" autocomplete="name" placeholder="t.ex. Regina" value="'+esc(me.name||"")+'"></label>'+
+  (me.pw&&!d.forcePw?'':'<label class="field"><span>Lösenord till kartan</span><input id="cPw" type="password" autocomplete="current-password" placeholder="Fått av Gustav"></label>')+
+  '<div class="btns"><button class="btn primary wide" data-act="shareGo">Spara för alla</button></div><div class="btns"><button class="btn" data-act="backPins">Avbryt</button></div>';
 },
 hiddenList(){
   const byId=new Map(DATA.items.map(i=>[i.id,i]));
@@ -1499,12 +1536,18 @@ kalib(){
     status='<div class="status '+(T.rms<90?"ok":"warn")+'">Kalibrerad med '+P.length+' punkter. Precisionen är '+q+' (medelfel cirka '+Math.round(T.rms)+' m).'+(T.rms>=90?" Kolla att varje punkt ligger på rätt ställe.":"")+"</div>";}
   const rows=P.map((c,i)=>'<li><div class="row"><span class="ic" style="font-weight:800">'+(i+1)+'</span><span class="tx"><span class="t1">'+(c.name?esc(c.name):'<span class="mono">'+fmtLL(c.lat,c.lng)+'</span>')+'</span><span class="t2">'+(c.name?"Förinställd topp":"Din punkt")+(T&&P.length>2?" · avvikelse "+Math.round(T.errs[i])+" m":"")+'</span></span>'+(usingPreset()?"":'<button class="btn sm danger end" data-act="calDel" data-i="'+i+'">Ta bort</button>')+'</div></li>').join("");
   const gh=ghConf();
-  const ghHtml='<h3>Spara direkt för alla</h3>'+(gh?'<div class="status ok">Kopplad till <b>'+esc(gh.repo)+'</b>. Knappen <b>Spara för alla</b> skriver direkt till GitHub.</div><div class="btns"><button class="btn danger" data-act="ghForget">Ta bort nyckeln från den här enheten</button></div>':
+  const me=contribMe();
+  const contribAdmin=gh?'<h3>Låt andra lägga till platser</h3>'+(contribOn()?'<div class="status ok">På. Den som har lösenordet kan lägga till platser med sitt namn. Bara du kan ändra och ta bort.</div>'+
+      '<label class="field"><span>Nytt lösenord</span><input id="cNewPw" type="text" autocomplete="off" placeholder="minst 6 tecken"></label><div class="btns"><button class="btn" data-act="contribOn">Byt lösenord</button><button class="btn danger" data-act="contribOff">Stäng av</button></div>'+
+      '<p class="hint small">Byter du GitHub-nyckel senare: tryck Byt lösenord igen (samma lösenord går bra), annars slutar det fungera för de andra.</p>'
+    :'<p class="hint">Välj ett lösenord och ge det till familj och vänner. De anger det plus sitt namn när de sparar en plats.</p><label class="field"><span>Lösenord</span><input id="cNewPw" type="text" autocomplete="off" placeholder="minst 6 tecken"></label><div class="btns"><button class="btn primary" data-act="contribOn">Slå på</button></div>'):"";
+  const contribUser=!gh&&contribOn()?'<h3>Lägga till platser</h3><p class="hint">'+(me.name?"Du sparar som <b>"+esc(me.name)+"</b>.":"När du sparar en ny plats frågar kartan efter ditt namn och lösenordet.")+'</p>'+(me.pw||me.name?'<div class="btns"><button class="btn" data-act="contribForget">Glöm namn och lösenord</button></div>':""):"";
+  const ghHtml=contribAdmin+contribUser+(gh?'<h3>Admin</h3>':'<details><summary>Admin (för den som sköter kartan)</summary>')+(gh?'<div class="status ok">Kopplad till <b>'+esc(gh.repo)+'</b>. Knappen <b>Spara för alla</b> skriver direkt till GitHub.</div><div class="btns"><button class="btn danger" data-act="ghForget">Ta bort nyckeln från den här enheten</button></div>':
     '<p class="hint">Med en GitHub-nyckel sparar du ändringar för alla med en knapp. Nyckeln sparas bara på den här enheten och syns aldrig på sidan.</p>'+
     '<label class="field"><span>Repo (användarnamn/repo)</span><input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gustav/sjusjokartan" value="'+esc(ghGuess())+'"></label>'+
     '<label class="field"><span>Nyckel (fine-grained token)</span><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>'+
     '<div class="btns"><button class="btn primary" data-act="ghConnect">Koppla</button></div>'+
-    '<details><summary>Så skapar du en nyckel</summary><ol class="steps"><li>På github.com: din profilbild → <b>Settings</b> → längst ner <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li><li>Namn: Sjusjøkartan. Välj en giltighetstid, t.ex. 1 år.</li><li><b>Repository access:</b> Only select repositories → välj kartans repo.</li><li><b>Permissions:</b> lägg till <b>Contents</b> och välj <b>Read and write</b>.</li><li><b>Generate token</b>, kopiera och klistra in här.</li></ol></details>');
+    '<details><summary>Så skapar du en nyckel</summary><ol class="steps"><li>På github.com: din profilbild → <b>Settings</b> → längst ner <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li><li>Namn: Sjusjøkartan. Välj en giltighetstid, t.ex. 1 år.</li><li><b>Repository access:</b> Only select repositories → välj kartans repo.</li><li><b>Permissions:</b> lägg till <b>Contents</b> och välj <b>Read and write</b>.</li><li><b>Generate token</b>, kopiera och klistra in här.</li></ol></details></details>');
   return '<h2>Om kartan</h2><p>Gustavs längdskidkarta över Sjusjøen. Bakgrundskarta från <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a> (CC BY 4.0). Spåren är ritade efter <a href="https://sporet.no/" target="_blank" rel="noopener">sporet.no</a>, namnen och tipsen kommer från familjen Hagström.</p>'+
   '<div class="btns"><a class="btn primary" href="https://sporet.no/" target="_blank" rel="noopener">Öppna spårstatus ↗</a></div>'+legendHtml()+hanvisning()+ghHtml+
   '<h3>Kalibrering</h3><p class="hint">Kalibreringen gör att din GPS-position hamnar rätt på kartan.</p>'+status+
@@ -1512,7 +1555,7 @@ kalib(){
   '<p class="hint small">Hamnar vägar och sjöar lite bredvid de röda spåren? Justera bakgrundskartan med pilarna tills de stämmer – då blir även din GPS-position rätt.</p>'+
   '<details'+(usingPreset()?"":" open")+'><summary>Referenspunkter ('+P.length+')</summary><ul class="list">'+rows+'</ul></details>'+
   '<details><summary>Så hittar du koordinater</summary><p class="hint">Välj ett tydligt ställe, som en spårkorsning, en bro eller udden på en sjö. Öppna Google Maps, håll fingret på samma ställe tills en nål dyker upp och kopiera siffrorna, till exempel 61.17890, 10.69860. Eller ställ dig på platsen och använd mobilens GPS.</p></details>'+
-  '<h3>Dina data</h3><p class="hint">Dina platser, ändringar, rutter och turer sparas i den här webbläsaren. Gör gärna en säkerhetskopia ibland.</p><div class="btns"><button class="btn" data-act="backup">Exportera säkerhetskopia</button><button class="btn" data-act="restore">Läs in fil</button><button class="btn" data-act="publish">Publicera för alla…</button></div>'+
+  '<h3>Dina data</h3><p class="hint">Dina platser, ändringar, rutter och turer sparas i den här webbläsaren. Gör gärna en säkerhetskopia ibland.</p><div class="btns"><button class="btn" data-act="backup">Exportera säkerhetskopia</button><button class="btn" data-act="restore">Läs in fil</button>'+(isAdmin()?'<button class="btn" data-act="publish">Publicera för alla…</button>':"")+'</div>'+
   '<p class="hint small">Version 2 · '+ITEMS.length+' platser · data från '+esc(DATA.updated||"")+'</p>';
 },
 calibPoint(){
@@ -1584,7 +1627,7 @@ const ACT={
   togStar(b){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));const it=sheet.data.id&&itemById(sheet.data.id);sheet.data.stars=on?Math.max(1,(it&&it.stars)||0):0;},
   savePin(){const d=sheet.data;const name=$("#pinName").value.trim(),note=$("#pinNote").value.trim();
     const cat=(sheetBody.querySelector('[data-act="pickCat"][aria-pressed="true"]')||{}).dataset?.cat||"namn";
-    const starOn=sheetBody.querySelector('[data-act="togStar"]').getAttribute("aria-pressed")==="true";
+    const stB=sheetBody.querySelector('[data-act="togStar"]');const starOn=stB?stB.getAttribute("aria-pressed")==="true":!!(d.id&&(itemById(d.id)||{}).stars);
     let id=d.id;
     if(id){const it=itemById(id);const stars=starOn?Math.max(1,it.stars||0):0;
       const upd={name:name||it.name,note,cat,stars};
@@ -1596,6 +1639,20 @@ const ACT={
     commit();onItemsChanged();openItem(id,true);toast("Platsen är sparad.");},
   cancelPin(b){if(sheet.data.id){openItem(sheet.data.id,true);return;}if(sheet.data.lines){armConfirm(b,"Släng sträckan?",()=>openSheet("platser"));return;}openSheet("platser");},
   newLine(){startPen(null);},
+  async contribNew(){const d=sheet.data;const name=$("#pinName").value.trim(),note=$("#pinNote").value.trim();
+    const cat=(sheetBody.querySelector('[data-act="pickCat"][aria-pressed="true"]')||{}).dataset?.cat||"koll";
+    const nm=$("#cName").value.trim(),pw=$("#cPw")?$("#cPw").value:contribMe().pw;
+    const ids=await contribSave([{cat,name:name||CAT[cat].n,note,x:+d.x.toFixed(1),y:+d.y.toFixed(1)}],nm,pw);
+    if(ids)openItem(ids[0],true);},
+  shareOne(){openSheet("share",{ids:[sheet.data.id]});},
+  shareAll(){openSheet("share",{ids:state.own.map(o=>o.id)});},
+  async shareGo(){const ids=sheet.data.ids,list=state.own.filter(o=>ids.includes(o.id));if(!list.length){openSheet("platser");return;}
+    const nm=$("#cName").value.trim(),pw=$("#cPw")?$("#cPw").value:contribMe().pw;
+    const out=await contribSave(list,nm,pw);if(out){if(out.length===1)openItem(out[0],true);else openSheet("platser");}},
+  contribOn(){contribEnable($("#cNewPw").value);},
+  contribOff(b){armConfirm(b,"Tryck igen för att stänga av",()=>contribDisable());},
+  contribForget(){try{localStorage.removeItem(LS_CONTRIB);}catch(e){}refreshSheet();toast("Namn och lösenord är glömda på den här enheten.");},
+  togBy(b){const f=state.filter,k=b.dataset.by;f.byOff=(f.byOff||[]).includes(k)?f.byOff.filter(x=>x!==k):(f.byOff||[]).concat(k);commit();rebuildPins();requestRender();refreshSheet();},
   drawLine(){startPen(sheet.data.id);},
   ghSave(){ghSave();},
   ghConnect(){ghConnect($("#ghRepo").value,$("#ghToken").value);},
@@ -1619,7 +1676,7 @@ const ACT={
     try{await navigator.clipboard.writeText(s);toast("Koordinaterna är kopierade.");}catch(e){toast(s,5000);}},
   exportPins(){offerDownload("sjusjoen-platser.gpx",gpxPins(),"application/gpx+xml");},
   togCat(b){const f=state.filter,c=b.dataset.cat;f.off=f.off.includes(c)?f.off.filter(x=>x!==c):f.off.concat(c);commit();rebuildPins();requestRender();refreshSheet();},
-  filterAll(){state.filter.off=[];state.filter.stars=false;commit();rebuildPins();requestRender();refreshSheet();},
+  filterAll(){state.filter.off=[];state.filter.byOff=[];state.filter.stars=false;commit();rebuildPins();requestRender();refreshSheet();},
   filterNone(){state.filter.off=CATS.map(c=>c.id);commit();rebuildPins();requestRender();refreshSheet();},
   filterDone(){closeSheet();},
   rideStart(){startRide();},
@@ -1656,7 +1713,7 @@ const ACT={
   restore(){$("#importFile").click();}
 };
 sheetEl.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b,e);}});
-sheetEl.addEventListener("change",e=>{const t=e.target.closest("[data-tog]");if(!t)return;state.filter[t.dataset.tog]=t.checked;commit();$("#trailSvg").style.display=state.filter.trails?"":"none";rebuildPins();requestRender();refreshSheet();});
+sheetEl.addEventListener("change",e=>{const t=e.target.closest("[data-tog]");if(!t)return;state.filter[t.dataset.tog]=t.checked;commit();rebuildPins();requestRender();refreshSheet();});
 sheetBody.addEventListener("input",e=>{if(e.target.id==="pq"&&sheet&&sheet.name==="platser"){sheet.data.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=placeRows(e.target.value.trim());}});
 sheetBody.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ghToken")ACT.ghConnect();if(e.key==="Enter"&&e.target.id==="calLL")ACT.calSaveLL();if(e.key==="Enter"&&e.target.id==="pinName")ACT.savePin();});
 
@@ -1798,7 +1855,7 @@ async function ghConnect(repo,token){
   try{const r=await fetch("https://api.github.com/repos/"+repo,{headers:ghHeaders(token),cache:"no-store"});
     if(!r.ok){toast(r.status===404?"Hittar inte repot "+repo+", eller så får nyckeln inte se det.":ghErr(r.status),5000);return;}
     const j=await r.json();if(!(j.permissions&&j.permissions.push)){toast("Nyckeln kan läsa men inte skriva. Ge den Contents: Read and write.",5000);return;}
-    localStorage.setItem(LS_GH,JSON.stringify({repo,token,branch:j.default_branch||"main"}));refreshSheet();toast("Klart! Nu kan du spara direkt för alla.",3500);
+    localStorage.setItem(LS_GH,JSON.stringify({repo,token,branch:j.default_branch||"main"}));refreshSheet();toast("Klart! Nu kan du spara direkt för alla.",3500);loadContrib();
   }catch(e){toast("Ingen kontakt med GitHub. Kolla nätet och försök igen.",4000);}
 }
 async function ghRead(c){
@@ -1826,16 +1883,97 @@ async function ghSave(attempt){
   ghBusy=false;
 }
 
+/* ---------- others add places with a shared password ----------
+   The admin key is stored in bidrag.json, encrypted (AES-GCM) with a key made from the password (PBKDF2).
+   Anyone with the password can add places under their own name; only the admin can change or remove them. */
+const LS_CONTRIB="sjusjokartan:bidrag",KDF_ITER=250000;
+let CONTRIB=null;
+const isAdmin=()=>!!ghConf();
+const canCrypto=()=>!!(window.crypto&&crypto.subtle&&window.isSecureContext);
+function contribOn(){return !!(CONTRIB&&CONTRIB.on&&CONTRIB.ct&&canCrypto());}
+function contribMe(){try{return JSON.parse(localStorage.getItem(LS_CONTRIB))||{};}catch(e){return {};}}
+function setContribMe(o){try{localStorage.setItem(LS_CONTRIB,JSON.stringify(Object.assign(contribMe(),o)));}catch(e){}}
+const u8b64=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function kdf(pw,salt,iter){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
+async function sealKey(pw,payload){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await kdf(pw,salt,KDF_ITER),new TextEncoder().encode(JSON.stringify(payload)));
+  return {v:1,on:true,iter:KDF_ITER,salt:u8b64(salt),iv:u8b64(iv),ct:u8b64(new Uint8Array(ct)),updated:new Date().toISOString().slice(0,10)};}
+async function openKey(pw,box){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64u8(box.iv)},await kdf(pw,b64u8(box.salt),box.iter||KDF_ITER),b64u8(box.ct));return JSON.parse(new TextDecoder().decode(pt));}
+async function ghGetFile(c,path){
+  const r=await fetch("https://api.github.com/repos/"+c.repo+"/contents/"+path+"?ref="+encodeURIComponent(c.branch||"main"),{headers:ghHeaders(c.token),cache:"no-store"});
+  if(r.status===404)return {sha:null,text:null};if(!r.ok)throw {status:r.status};const j=await r.json();return {sha:j.sha,text:b64dec(j.content)};
+}
+async function ghPutFile(c,path,text,sha,msg){
+  const r=await fetch("https://api.github.com/repos/"+c.repo+"/contents/"+path,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders(c.token)),
+    body:JSON.stringify({message:msg,content:b64enc(text),sha:sha||undefined,branch:c.branch||"main"})});
+  if(!r.ok)throw {status:r.status};return r.json();
+}
+async function loadContrib(){
+  try{const c=ghConf();
+    if(c){const f=await ghGetFile(c,"bidrag.json");CONTRIB=f.text?JSON.parse(f.text):null;}
+    else if(location.protocol!=="file:"){const r=await fetch("bidrag.json",{cache:"no-cache"});CONTRIB=r.ok?await r.json():null;}
+  }catch(e){}
+  refreshSheet();
+}
+/* admin: turn on / change password / turn off */
+async function contribEnable(pw){
+  const c=ghConf();if(!c)return;pw=String(pw||"");
+  if(pw.length<6){toast("Välj ett lösenord på minst 6 tecken.");return;}
+  if(!canCrypto()){toast("Det här kräver att kartan är öppnad via https, t.ex. på GitHub.",4500);return;}
+  toast("Sparar…",6000);
+  try{const box=await sealKey(pw,{t:c.token,r:c.repo,b:c.branch||"main"});const cur=await ghGetFile(c,"bidrag.json");
+    await ghPutFile(c,"bidrag.json",JSON.stringify(box),cur.sha,"Lösenord för bidrag uppdaterat");CONTRIB=box;setContribMe({pw});refreshSheet();
+    toast("Klart! Ge lösenordet till dem som ska kunna lägga till platser.",4500);}
+  catch(e){toast(e&&e.status?ghErr(e.status):"Ingen kontakt med GitHub.",5000);}
+}
+async function contribDisable(){
+  const c=ghConf();if(!c)return;
+  try{const cur=await ghGetFile(c,"bidrag.json");await ghPutFile(c,"bidrag.json",JSON.stringify({v:1,on:false}),cur.sha,"Bidrag avstängt");CONTRIB={v:1,on:false};refreshSheet();toast("Avstängt. Lösenordet fungerar inte längre.");}
+  catch(e){toast(e&&e.status?ghErr(e.status):"Ingen kontakt med GitHub.",5000);}
+}
+/* anyone with the password: add places for everyone */
+let contribBusy=false;
+async function contribSave(items,name,pw){
+  if(contribBusy)return false;
+  name=String(name||"").trim();pw=String(pw||contribMe().pw||"");
+  if(!name){toast("Skriv ditt namn, så syns det vem som lagt till platsen.");return false;}
+  if(!pw){toast("Skriv lösenordet du har fått.");return false;}
+  contribBusy=true;toast("Sparar för alla…",8000);
+  let key;
+  try{key=await openKey(pw,CONTRIB);}catch(e){contribBusy=false;setContribMe({pw:""});toast("Fel lösenord. Kolla med den som sköter kartan.",4500);
+    const f=document.getElementById("cPw");if(f){f.value="";f.focus();}else if(sheet){sheet.data.forcePw=true;const keep={};for(const id of ["pinName","pinNote","cName"]){const el=document.getElementById(id);if(el)keep[id]=el.value;}refreshSheet();for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}}
+    return false;}
+  const c={repo:key.r,token:key.t,branch:key.b};const today=new Date().toISOString().slice(0,10);
+  const add=items.map(it=>{const o={id:it.id&&it.id.startsWith("u")?it.id:uid(),cat:it.cat,name:it.name,x:it.x,y:it.y,by:name,added:today};if(it.note)o.note=it.note;return o;});
+  try{
+    for(let attempt=0;;attempt++){
+      const cur=await ghGetFile(c,"platser.json");const d=cur.text?parseData(JSON.parse(cur.text)):null;if(!d)throw {status:500};
+      const have=new Set(d.items.map(i=>i.id));d.items=d.items.concat(add.filter(i=>!have.has(i.id)));d.updated=today;
+      try{await ghPutFile(c,"platser.json",JSON.stringify(d),cur.sha,"Ny plats från "+name);DATA=d;break;}
+      catch(e){if((e.status===409||e.status===422)&&attempt<3)continue;throw e;}
+    }
+    setContribMe({name,pw});
+    const ids=new Set(add.map(i=>i.id));state.own=state.own.filter(o=>!ids.has(o.id));commit();
+    normalize();onItemsChanged();contribBusy=false;
+    toast(add.length>1?add.length+" platser är sparade för alla!":"Sparat för alla! Andra ser platsen om ungefär en minut.",4500);
+    return add.map(i=>i.id);
+  }catch(e){contribBusy=false;toast(e&&e.status===401?"Lösenordet stämmer men nyckeln bakom har slutat fungera. Säg till den som sköter kartan.":e&&e.status?ghErr(e.status):"Ingen kontakt med GitHub. Kolla nätet och försök igen.",5500);return false;}
+}
+const byLabel=it=>it.by||"Gustavs karta";
+
 /* ---------- start ---------- */
 new ResizeObserver(()=>resize()).observe(mapEl);
 computeCalib();buildTrails();rebuildPins();buildTracks();updateBadge();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const [,n] of poiNodes)n._w=0;layoutDirty=true;requestRender();}).catch(()=>{});
 /* a newer platser.json next to this file (on GitHub) wins over the copy built into the page */
-$("#trailSvg").style.display=state.filter.trails?"":"none";
+
 (async function(){
   let d=null;
   try{const c=ghConf();if(c){const r=await ghRead(c);d=r.data;}}catch(e){}  /* with a key: read the very latest straight from GitHub */
   if(!d&&location.protocol!=="file:"){try{const r=await fetch("platser.json",{cache:"no-cache"});if(r.ok)d=parseData(await r.json());}catch(e){}}
+  loadContrib();
   if(!d||JSON.stringify(d)===JSON.stringify(DATA))return;
   DATA=d;normalize();computeCalib();kvRelayout();onItemsChanged();buildTracks();
 })();
