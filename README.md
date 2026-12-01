@@ -5,11 +5,12 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 **Öppna kartan:** https://DITT-ANVÄNDARNAMN.github.io/sjusjokartan/
 
 - Tryck på en plats eller ett namn för att läsa mer, håll fingret på kartan för att lägga till en egen plats.
-- Filtrera med lagerknappen, rita turer som följer spåren under *Rutter* och spela in turer under *Åk*.
-- GPS-positionen är förkalibrerad mot kända fjälltoppar (cirka ±50–100 m).
+- **Ny sträcka:** rita med fingret längs ett spår – linjen läggs automatiskt på spåret.
+- **Spårstatus** öppnar sporet.no med dagens preppestatus.
+- Filtrera med lagerknappen, rita turer under *Rutter* och spela in turer under *Åk*.
 
-Kartan skall alltid läsas tillsammans med aktuell spårrapport på [skisporet.no](https://skisporet.no/). Baskarta och spår kommer från skisporet.no.
+Bakgrundskarta © [Kartverket](https://www.kartverket.no/) (CC BY 4.0). Spåren är ritade efter sporet.no. Kartan skall alltid läsas tillsammans med aktuell spårstatus på [sporet.no](https://sporet.no/).
 
 ## Filer
-- `index.html` – hela kartan (baskarta, platser och app i en fil).
-- `platser.json` – platserna som alla ser. Byt ut den här filen för att uppdatera kartan (exportera från appen: *Platser → Publicera för alla*).
+- `index.html` – appen.
+- `platser.json` – platserna och sträckorna som alla ser. Uppdateras direkt från appen med knappen *Spara för alla* (kräver GitHub-nyckel, se Inställningar i appen).
