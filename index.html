@@ -17,7 +17,7 @@
 :root{
   --bg:#E9EDEA; --surface:#FFFFFF; --surface2:#EEF3EF; --ink:#16301F; --muted:#56675B;
   --line:#CFDAD2; --signal:#E3341C; --gps:#1463D6; --onInk:#FFFFFF; --shadow:rgba(12,32,18,.22);
-  --namn:#1F3BE0; --koll:#F07800; --hytta:#14853B; --birken:#F02BC8;
+  --namn:#3A2FD0; --koll:#F07800; --hytta:#14853B; --birken:#F02BC8;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -75,24 +75,31 @@ body.ride #statusBtn,body.planning #statusBtn,body.pen #statusBtn{display:none}
 #screenSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:7}
 #pins{position:absolute;inset:0;pointer-events:none;z-index:6}
 
-/* points of interest */
+/* points of interest: small symbols, names as plain map text (no boxes) */
 .poi{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-.poi .mk{position:absolute;left:0;top:0;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--c);
-  border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
-.poi.ic .mk{width:30px;height:30px;margin:-15px 0 0 -15px;background:#fff;border:2.5px solid var(--c);display:grid;place-items:center;font-size:15px;line-height:1}
-.poi.hytta .mk{width:36px;height:36px;margin:-18px 0 0 -18px;background:var(--c);border:3px solid #fff;font-size:18px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(0,0,0,.45)}
-.poi .st{position:absolute;left:3px;top:-17px;font-size:12px;line-height:1;color:#FFD400;text-shadow:0 0 2px #000,0 0 1px #000;white-space:nowrap;letter-spacing:-2px}
-.poi.ic .st{left:8px;top:-22px}
-.poi .lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;background:var(--c);color:#fff;font:800 11.5px/1 "Overpass",system-ui,sans-serif;
-  letter-spacing:.02em;text-transform:uppercase;padding:4px 6px 3px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.poi.zh{display:none}
+.poi .mk{position:absolute;left:0;top:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--c);
+  border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.poi.ic .mk{width:26px;height:26px;margin:-13px 0 0 -13px;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-size:13.5px;line-height:1}
+.poi.selfie .mk{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:11px;border-width:1.6px}
+.poi.tri .mk{width:21px;height:19px;margin:-11px 0 0 -10.5px;border:none;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.poi.tri .mk svg{display:block;width:21px;height:19px}
+.poi.ort .mk{display:none}
+.poi.hytta .mk{width:34px;height:34px;margin:-17px 0 0 -17px;background:var(--c);border:3px solid #fff;font-size:17px;display:grid;place-items:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 2px 6px rgba(0,0,0,.45)}
+.poi .st{position:absolute;left:6px;top:-18px;font:800 11px/1 "Overpass",system-ui,sans-serif;color:#B88600;white-space:nowrap;
+  text-shadow:0 0 2px #fff,0 0 2px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff}
+.poi.ic .st{left:10px;top:-22px}
+.poi .lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;color:var(--c);font:800 12.5px/1.15 "Overpass",system-ui,sans-serif;
+  text-shadow:0 0 2px #fff,0 0 3px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,0 1px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff}
 .poi .lb.on{display:block}
-.poi .lb em{font-style:normal;color:#FFD400;margin-left:4px;letter-spacing:-1px}
-.poi.selfie .mk{width:23px;height:23px;margin:-11.5px 0 0 -11.5px;font-size:11.5px;border-width:2px}
-.poi.selfie .st{left:6px;top:-19px}
+.poi.ort .lb{color:#4A3B2C;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.poi.hytta .lb{background:var(--c);color:#fff;text-shadow:none;text-transform:uppercase;letter-spacing:.03em;font-size:11.5px;padding:4px 7px 3px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .poi.hytta{z-index:4}
 .poi.sel{z-index:5}
-.poi.sel .mk{transform:scale(1.35);box-shadow:0 0 0 3px var(--gps),0 2px 6px rgba(0,0,0,.4)}
-.poi.sel .lb{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gps)}
+.poi.sel .mk{transform:scale(1.3);box-shadow:0 0 0 3px var(--gps),0 2px 6px rgba(0,0,0,.4)}
+.poi.sel.tri .mk{box-shadow:none;filter:drop-shadow(0 0 2px var(--gps)) drop-shadow(0 0 2px var(--gps))}
+.poi.sel .lb{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.poi.sel.hytta .lb{text-decoration:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gps)}
 .poi.drag .mk{transform:scale(1.5)}
 
 #me{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:8}
@@ -199,6 +206,31 @@ a{color:var(--gps)}
 .legend .tag{background:var(--c);color:#fff;font:800 11px/1 "Overpass",sans-serif;padding:4px 6px 3px;border-radius:3px;text-transform:uppercase;min-width:90px;text-align:center}
 .legend .bk{width:90px;height:6px;background:repeating-linear-gradient(90deg,var(--birken) 0 6px,transparent 6px 9px)}
 .legend .ico{width:90px;text-align:center;font-size:17px}
+.legend li>span:first-child{flex:none}
+.legend .sym{width:90px;display:flex;justify-content:center;align-items:center;gap:6px}
+.legend .txt{width:90px;text-align:center;font:italic 800 12.5px/1 "Overpass",sans-serif;color:var(--namn)}
+.legend .ortx{width:90px;text-align:center;font:800 11px/1 "Overpass",sans-serif;letter-spacing:.14em;color:#4A3B2C}
+.legend .band{width:90px;height:9px;border-radius:5px;background:color-mix(in srgb,var(--namn) 32%,transparent);position:relative}
+.legend .band::after{content:"";position:absolute;left:0;right:0;top:3px;height:3px;background:#E8261C;border-radius:2px}
+.legend .rare{width:90px;height:3px;background:repeating-linear-gradient(90deg,#E8261C 0 8px,transparent 8px 13px)}
+.legend .dotm{width:11px;height:11px;border-radius:50%;background:var(--namn);border:2px solid #fff;box-shadow:0 0 0 1px #ccc}
+.srow{color:#E0A800;letter-spacing:1px;font-size:17px;white-space:nowrap}
+.srow .half{background:linear-gradient(90deg,#E0A800 50%,#D5D9D6 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.avg{color:#B88600;font-size:17px}
+.segbig{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
+.segbig .big{margin:0}
+.part{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.omd h3{margin:16px 0 4px}
+.cmts{list-style:none;margin:0;padding:0}
+.cmts li{border-top:1px solid var(--line);padding:9px 0;font-size:15.5px}
+.cmts li div{margin-top:2px;white-space:normal;overflow-wrap:anywhere}
+.lnk{background:none;border:none;color:var(--gps);font:inherit;font-size:13.5px;padding:4px 6px;margin-left:4px;cursor:pointer;text-decoration:underline}
+.lnk.danger{color:var(--signal)}
+.rateme{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px;font-weight:600}
+.rbtns{display:flex;gap:2px}
+.rs{width:42px;height:42px;border:none;background:none;font-size:30px;line-height:1;color:#D5D9D6;cursor:pointer;padding:0}
+.rs.on{color:#E0A800}
+.raters{margin:4px 0 0}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-weight:600}
 .toggle input{width:44px;height:26px;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:13px;position:relative;cursor:pointer;flex:none;transition:background .15s}
 .toggle input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
@@ -256,6 +288,20 @@ body.planning nav.tabs,body.planning #scale{display:none!important}
 #nosleep{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.sheet,#toast{transition:none}}
 @media (max-width:420px){#title{font-size:13px;padding:7px 9px 5px}}
+/* unsaved changes: impossible to miss */
+#unsaved{position:absolute;left:12px;right:70px;top:12px;z-index:11;margin:0 auto;max-width:460px;display:flex;align-items:center;gap:10px;
+  background:var(--signal);color:#fff;border-radius:14px;padding:8px 8px 8px 12px;box-shadow:0 4px 16px rgba(120,20,10,.35);font-weight:700;font-size:15px;line-height:1.2}
+#unsaved[hidden]{display:none}
+#unsaved .ut{flex:1;min-width:0;background:none;border:none;color:inherit;font:inherit;text-align:left;padding:4px 0;cursor:pointer}
+#unsaved .ut small{display:block;font-weight:600;font-size:12.5px;opacity:.9}
+#unsaved .ub{flex:none;background:#fff;color:var(--signal);border:none;border-radius:10px;font-weight:800;font-size:15px;padding:10px 12px;min-height:44px;cursor:pointer}
+#unsaved.pulse{animation:upulse .7s ease 2}
+@keyframes upulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(227,52,28,.3)}}
+body.has-unsaved #title{visibility:hidden}
+body.has-unsaved #statusBtn{top:78px}
+body.has-unsaved #toast{top:84px}
+body.pen #unsaved,body.planning #unsaved,body.ride #unsaved{display:none}
+@media (prefers-reduced-motion:reduce){#unsaved.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -270,6 +316,7 @@ body.planning nav.tabs,body.planning #scale{display:none!important}
 
   <div id="title" aria-hidden="true">Sjusjoen <small>by</small> Hagström</div>
   <a id="statusBtn" href="https://sporet.no/" target="_blank" rel="noopener" aria-label="Öppna aktuell spårstatus på sporet.no">Spårstatus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <div id="unsaved" role="status" hidden><button class="ut" id="unsavedTxt"></button><button class="ub" id="unsavedBtn">Spara för alla</button></div>
   <div id="attr">© <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a></div>
 
   <div class="ctrls">
@@ -343,16 +390,19 @@ const SPORRAPPORT="https://sporet.no/";
 /* categories: built-in ones come from Gustav's legend, the rest are for your own places */
 const CATS=[
   {id:"hytta",n:"Hyttan",e:"🏠",c:"#14853B",icon:true},
-  {id:"namn",n:"Hagströms mycket officiella namn",s:"Officiella namn",c:"#1F3BE0"},
-  {id:"koll",n:"Ställen att ha koll på",s:"Ha koll på",c:"#F07800"},
-  {id:"selfie",n:"Dags för selfie",s:"Selfie",e:"📷",c:"#2B2B2B",icon:true,nolabel:true},
+  {id:"namn",n:"Hagströms mycket officiella namn",s:"Officiella namn",c:"#3A2FD0"},
+  {id:"ort",n:"Ortnamn",s:"Ortnamn",c:"#4A3B2C",admin:true},
+  {id:"koll",n:"Ställen att ha koll på",s:"Ha koll på",c:"#F07800",tri:true},
+  {id:"varning",n:"Varning",c:"#D7261E",tri:true},
+  {id:"selfie",n:"Dags för selfie",s:"Selfie",e:"📷",c:"#2B2B2B",icon:true},
   {id:"birken",n:"Birkenspåret",c:"#F02BC8",lineOnly:true},
   {id:"fika",n:"Fika & mat",e:"☕",c:"#8A5A2B",icon:true},
   {id:"utsikt",n:"Utsikt",e:"🌄",c:"#7A3FD0",icon:true},
   {id:"parkering",n:"Parkering",e:"🅿️",c:"#1463D6",icon:true},
-  {id:"varning",n:"Varning",e:"⚠️",c:"#D7261E",icon:true},
   {id:"ovrigt",n:"Övrigt",e:"📍",c:"#56675B",icon:true}
 ];
+/* Gustavs orange labels that are really place names (the rest are "ha koll på") */
+const ORT_IDS=new Set(["h30","h52","h66","h67","h73","h77","h83","h111","h137","h29","h39"]);
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const catOf=it=>CAT[it.cat]||CAT.ovrigt;
 const catShort=c=>c.s||c.n;
@@ -371,18 +421,25 @@ function parseData(d){
   d.calib=Array.isArray(d.calib)?d.calib.filter(c=>isFinite(c.lat)&&isFinite(c.lng)&&isFinite(c.x)&&isFinite(c.y)):[];
   d.items=d.items.filter(it=>it&&it.id&&isFinite(it.x)&&isFinite(it.y));
   if(!(d.shift&&isFinite(d.shift.x)&&isFinite(d.shift.y)))delete d.shift;
+  for(const it of d.items){if(it.cat==="koll"&&ORT_IDS.has(it.id)&&!d.ortDone)it.cat="ort";}
+  d.ortDone=1;
+  const tr=parseTrails(d.trails);if(tr)d.trails=tr;else delete d.trails;
   return d;
 }
+const okPt=p=>Array.isArray(p)&&p.length===2&&isFinite(p[0])&&isFinite(p[1]);
+function parseTrails(t){if(!t||typeof t!=="object")return null;
+  const o={add:Array.isArray(t.add)?t.add.filter(f=>Array.isArray(f)&&f.length>=4&&f.length%2===0&&f.every(isFinite)):[],del:Array.isArray(t.del)?t.del.filter(okPt):[],rare:Array.isArray(t.rare)?t.rare.filter(okPt):[]};
+  return o.add.length||o.del.length||o.rare.length?o:null;}
 let DATA=parseData(JSON.parse(document.getElementById("platser").textContent))||{v:1,calib:[],items:[]};
 
 /* ---------- personal data (stored in this browser) ---------- */
 function emptyState(){return {v:1,updatedAt:0,calib:[],own:[],edits:{},hidden:[],tracks:[],routes:[],activeRoute:null,recording:null,pendingRide:null,
-  filter:{off:[],byOff:[],stars:false,labels:true,lines:true,trails:true,base:"topograatone"},shift:null};}
+  filter:{off:[],byOff:[],stars:false,labels:true,lines:true,trails:true,dist:false,base:"topograatone"},shift:null,trails:null};}
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS_KEY));if(s&&s.v===1){const e=emptyState();const r=Object.assign(e,s);r.filter=Object.assign(emptyState().filter,s.filter||{});return r;}}catch(e){}return emptyState();}
 let warnedFull=false;
 function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));return true;}catch(e){if(!warnedFull){warnedFull=true;setTimeout(()=>toast("Lagringen i webbläsaren är full. Exportera och ta bort gamla turer eller rutter.",6000),0);}return false;}}
 let state=loadLocal();
-function commit(){state.updatedAt=Date.now();saveLocal();}
+function commit(){state.updatedAt=Date.now();saveLocal();updateUnsaved();}
 
 /* once a place has been published in platser.json, the local copy is no longer needed */
 function normalize(){
@@ -396,6 +453,7 @@ function normalize(){
     if(Object.keys(e).every(k=>JSON.stringify(b[k]??null)===JSON.stringify(e[k]??null))){delete state.edits[id];ch=true;}}
   if(state.calib.length&&JSON.stringify(state.calib.map(calibOut))===JSON.stringify(DATA.calib.map(calibOut))){state.calib=[];ch=true;}
   if(state.shift&&JSON.stringify(state.shift)===JSON.stringify(DATA.shift||{x:0,y:0})){state.shift=null;ch=true;}
+  if(state.trails&&JSON.stringify(state.trails)===JSON.stringify(DATA.trails||{add:[],del:[],rare:[]})){state.trails=null;ch=true;}
   if(ch)saveLocal();
 }
 function calibOut(c){const o={lat:c.lat,lng:c.lng,x:c.x,y:c.y};if(c.name)o.name=c.name;if(c.w)o.w=c.w;else if(!c.name)o.w=6;return o;}
@@ -415,7 +473,7 @@ const itemById=id=>ITEMS.find(i=>i.id===id);
 function isShown(it){
   const f=state.filter;
   if(f.off.includes(it.cat))return false;
-  if(f.stars&&!(it.stars>0)&&it.cat!=="hytta")return false;
+  if(f.stars&&!(avgRating(it.id)>=4)&&it.cat!=="hytta"&&it.cat!=="ort")return false;
   if(f.byOff&&f.byOff.length&&f.byOff.includes(byLabel(it)))return false;
   return true;
 }
@@ -535,7 +593,7 @@ function fitBox(x0,y0,x1,y1,maxS){
 
 /* ---------- places on the map ---------- */
 const poiNodes=new Map();
-let selectedId=null,layoutDirty=true,layoutKey="",labelRects=[];
+let selectedId=null,layoutDirty=true,layoutKey="",labelRects=[],layoutS=1,layoutR=0,layoutTimer=null,wheelBusy=0;
 function itemBox(it){
   if(it._bb)return it._bb;let x0=it.x,y0=it.y,x1=it.x,y1=it.y;
   for(const f of it._lines.concat(it.areas||[]))for(let k=0;k<f.length;k+=2){x0=Math.min(x0,f[k]);x1=Math.max(x1,f[k]);y0=Math.min(y0,f[k+1]);y1=Math.max(y1,f[k+1]);}
@@ -544,48 +602,87 @@ function itemBox(it){
 function flatD(f,close){let d="M"+f[0]+" "+f[1];for(let k=2;k<f.length;k+=2)d+="L"+f[k]+" "+f[k+1];return close?d+"Z":d;}
 /* lines and areas are drawn on the canvas, see drawMap */
 function buildPoiSvg(){}
+const TRI_SVG=c=>'<svg viewBox="0 0 24 22"><path d="M12 1.8 22.6 20.2H1.4z" fill="'+c+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.8v6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.5" fill="#fff"/></svg>';
+function pinKind(it){const c=catOf(it);return it.cat==="hytta"?"hytta":it.cat==="ort"?"ort":c.tri?"tri":c.icon?"ic":"dot";}
+/* places drawn as a line get their name along the line instead of a marker */
+function hasPin(it){return !(it.nopin||catOf(it).lineOnly||it._lines.length);}
 function rebuildPins(){
   const ids=new Set();
   for(const it of ITEMS){
-    if(it.nopin||CAT[it.cat]&&CAT[it.cat].lineOnly)continue;ids.add(it.id);
-    let n=poiNodes.get(it.id);const c=catOf(it);
-    const key=[it.cat,it.name,it.stars||0].join("|");
+    if(!hasPin(it))continue;ids.add(it.id);
+    let n=poiNodes.get(it.id);const c=catOf(it),k=pinKind(it),av=avgRating(it.id);
+    const key=[it.cat,it.name,av.toFixed(2)].join("|");
     if(!n){n=document.createElement("div");pinsEl.appendChild(n);poiNodes.set(it.id,n);n._key="";}
     if(n._key!==key){
       n._key=key;n._w=0;
-      n.className="poi "+(c.icon?"ic ":"")+it.cat;n.style.setProperty("--c",c.c);
-      n.innerHTML='<i class="mk">'+(c.icon?c.e:"")+'</i>'+(it.stars>0?'<span class="st">'+starStr(it.stars)+'</span>':"")+'<b class="lb">'+esc(it.name||c.n)+(it.stars>0?"<em>"+starStr(it.stars)+"</em>":"")+'</b>';
+      n.className="poi "+k+" "+it.cat;n.style.setProperty("--c",c.c);
+      n.innerHTML='<i class="mk">'+(k==="tri"?TRI_SVG(c.c):c.icon?c.e:"")+'</i>'+(av>=4&&k!=="ort"?'<span class="st">★'+fmtAvg(av)+'</span>':"")+'<b class="lb">'+esc(it.name||c.n)+'</b>';
       n._lb=n.querySelector(".lb");
     }
     n.classList.toggle("sel",it.id===selectedId);
-    n.hidden=!isShown(it);n._it=it;
+    n.hidden=!isShown(it);n._it=it;n._k=k;
   }
   for(const [id,n] of poiNodes){if(!ids.has(id)){n.remove();poiNodes.delete(id);}}
   layoutDirty=true;requestRender();
 }
-function labelPriority(it){return (it.id===selectedId?1e4:0)+(it.cat==="hytta"?5000:0)+(it.stars||0)*300+(it.builtin?0:200)+(it._lines.length?60:0)+(it.cat==="koll"?40:0);}
-function mkRadius(it){const c=catOf(it);return it.cat==="hytta"?20:it.cat==="selfie"?12:c.icon?16:9;}
+function labelPriority(it){const k=pinKind(it);return (it.id===selectedId?1e4:0)+(k==="hytta"?5000:k==="ort"?3000:k==="dot"?500:100)+avgRating(it.id)*60+(it.builtin?0:20);}
+function mkRadius(it){const k=pinKind(it);return k==="hytta"?19:k==="ic"?(it.cat==="selfie"?11:13):k==="tri"?10:k==="ort"?0:6;}
+/* which names are worth showing at this zoom: less text when zoomed out */
+function wantLabel(it,s){const k=pinKind(it);if(k==="hytta"||k==="ort")return true;if(k==="dot")return s>=0.75;if(k==="ic")return s>=1.8;return false;}
+function pinVisible(it,s){const k=pinKind(it);return !(k==="ic"&&s<0.55);}
+const LINE_FONT='italic 800 12.5px "Overpass",system-ui,sans-serif';
+let lineTexts=[];
+/* put a line's name along its straightest stretch, like a road name */
+function placeLineText(it,occ,free){
+  const c=catOf(it),text=it.name||c.n;cx.font=LINE_FONT;const tw=cx.measureText(text).width,w=tw+12,h=16;
+  const cand=[];
+  for(const f of it._lines){
+    const P=[];for(let k=0;k<f.length;k+=2)P.push(toScreen(f[k],f[k+1]));
+    const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+    let j=0;
+    for(let i=0;i<P.length-1;i++){if(j<i)j=i;while(j<P.length-1&&cum[j]-cum[i]<w)j++;if(cum[j]-cum[i]<w)break;
+      const a=P[i],b=P[j],st=Math.hypot(b[0]-a[0],b[1]-a[1])/(cum[j]-cum[i]);if(st>=0.86)cand.push({a,b,st,pos:Math.abs((cum[i]+cum[j])/2-cum[cum.length-1]/2)/cum[cum.length-1]});}
+  }
+  cand.sort((p,q)=>(q.st-q.pos*0.25)-(p.st-p.pos*0.25));
+  for(const cd of cand.slice(0,60)){
+    let a=cd.a,b=cd.b;if(b[0]<a[0]){const t=a;a=b;b=t;}
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]),cs=Math.abs(Math.cos(ang)),sn=Math.abs(Math.sin(ang));
+    const hw=(w*cs+h*sn)/2,hh=(w*sn+h*cs)/2,R=[mx-hw,my-hh,mx+hw,my+hh];
+    if(!free(R))continue;occ.push(R);
+    const m=toImg(mx,my);return {it,mx:m[0],my:m[1],ang:ang-view.r*DR,w,h,text,col:c.c};
+  }
+  return null;
+}
 /* place labels so they never cover each other or a marker; the rest show up as you zoom in */
 function layoutLabels(){
-  layoutDirty=false;labelRects=[];
-  const vis=[];for(const [,n] of poiNodes){if(!n.hidden)vis.push(n);}
+  layoutDirty=false;labelRects=[];lineTexts=[];
+  const s=view.s,vis=[];
+  for(const [,n] of poiNodes){if(n.hidden)continue;const show=pinVisible(n._it,s)||n._it.id===selectedId;n.classList.toggle("zh",!show);if(show)vis.push(n);}
   const occ=[];const pos=new Map();
-  for(const n of vis){const q=toScreen(n._it.x,n._it.y),r=mkRadius(n._it);pos.set(n,q);occ.push([q[0]-r,q[1]-r,q[0]+r,q[1]+r]);}
+  for(const n of vis){const q=toScreen(n._it.x,n._it.y),r=mkRadius(n._it);pos.set(n,q);if(r)occ.push([q[0]-r,q[1]-r,q[0]+r,q[1]+r]);}
+  const free=R=>{for(const o of occ){if(R[0]<o[2]+2&&R[2]>o[0]-2&&R[1]<o[3]+2&&R[3]>o[1]-2)return false;}return true;};
   vis.sort((a,b)=>labelPriority(b._it)-labelPriority(a._it));
-  const overlaps=(R)=>{for(const o of occ){if(R[0]<o[2]+2&&R[2]>o[0]-2&&R[1]<o[3]+2&&R[3]>o[1]-2)return true;}return false;};
-  for(const n of vis){
-    const it=n._it,lb=n._lb,c=catOf(it),sel=it.id===selectedId;
-    let want=sel||(state.filter.labels&&!c.nolabel);
-    if(!want){lb.classList.remove("on");continue;}
-    if(!n._w){lb.classList.add("on");n._w=lb.offsetWidth;n._h=lb.offsetHeight;if(!n._w){lb.classList.remove("on");if(!window.__lbRetry){window.__lbRetry=1;setTimeout(()=>{window.__lbRetry=0;layoutDirty=true;requestRender();},120);}continue;}}
+  const place=n=>{
+    const it=n._it,lb=n._lb,sel=it.id===selectedId;
+    const want=sel||(state.filter.labels&&wantLabel(it,s));
+    if(!want){lb.classList.remove("on");return;}
+    if(!n._w){lb.classList.add("on");n._w=lb.offsetWidth;n._h=lb.offsetHeight;if(!n._w){lb.classList.remove("on");if(!window.__lbRetry){window.__lbRetry=1;setTimeout(()=>{window.__lbRetry=0;layoutDirty=true;requestRender();},120);}return;}}
     const q=pos.get(n),r=mkRadius(it)+3,w=n._w,h=n._h;
-    const cand=[[r,-h/2],[-r-w,-h/2],[-w/2,-r-h],[-w/2,r]];
+    const cand=n._k==="ort"?[[-w/2,-h/2]]:[[r,-h/2],[-r-w,-h/2],[-w/2,-r-h],[-w/2,r]];
     let placed=null;
-    for(const d of cand){const R=[q[0]+d[0],q[1]+d[1],q[0]+d[0]+w,q[1]+d[1]+h];if(!overlaps(R)){placed=d;occ.push(R);break;}}
-    if(!placed&&sel){placed=cand[0];}
+    for(const d of cand){const R=[q[0]+d[0],q[1]+d[1],q[0]+d[0]+w,q[1]+d[1]+h];if(free(R)){placed=d;occ.push(R);break;}}
+    if(!placed&&(sel||n._k==="hytta")){placed=cand[0];const d=placed;occ.push([q[0]+d[0],q[1]+d[1],q[0]+d[0]+w,q[1]+d[1]+h]);}
     if(placed){lb.classList.add("on");lb.style.transform="translate("+placed[0].toFixed(1)+"px,"+placed[1].toFixed(1)+"px)";labelRects.push({id:it.id,dx:placed[0],dy:placed[1],w,h});}
     else lb.classList.remove("on");
+  };
+  const first=vis.filter(n=>n._it.id===selectedId||n._k==="hytta"||n._k==="ort"),rest=vis.filter(n=>!first.includes(n));
+  first.forEach(place);
+  /* names along the marked stretches */
+  if(state.filter.labels&&state.filter.lines&&s>=0.6){
+    const L=ITEMS.filter(it=>it._lines.length&&isShown(it)&&it.cat!=="birken").sort((a,b)=>(b.id===selectedId)-(a.id===selectedId)||avgRating(b.id)-avgRating(a.id)||itemLen(b)-itemLen(a));
+    for(const it of L){const t=placeLineText(it,occ,free);if(t)lineTexts.push(t);}
   }
+  rest.forEach(place);
 }
 /* routes and recorded tours, kept as canvas paths in map units */
 const pathCache=new WeakMap();
@@ -675,19 +772,27 @@ function updateKv(){
   let ready=true;for(const k of want){const n=kvNodes.hi.get(k);if(n&&!n.ok&&!n.err)ready=false;}
   if(ready){for(const k of [...kvNodes.hi.keys()])if(!want.has(k))kvDrop("hi",k);}
 }
-/* the trails, drawn from the trail network */
-let trailPath=null;
+/* the trails, drawn from the trail network; bits that are seldom groomed are dashed */
+let trailPath=null,rarePath=null;
 function buildTrails(){
-  const N=getNet();trailPath=null;if(!N)return;const p=new Path2D();
-  for(const e of N.E){const q=e.pts;p.moveTo(q[0],q[1]);for(let k=2;k<q.length;k+=2)p.lineTo(q[k],q[k+1]);}
-  trailPath=p;requestRender();
+  const N=getNet();trailPath=rarePath=null;if(!N)return;const p=new Path2D(),r=new Path2D();
+  for(const e of N.E){if(e.seg>=0&&N.S[e.seg].rare)continue;const q=e.pts;p.moveTo(q[0],q[1]);for(let k=2;k<q.length;k+=2)p.lineTo(q[k],q[k+1]);}
+  for(const sg of N.S){if(!sg.rare)continue;const q=sg.pts;r.moveTo(q[0],q[1]);for(let k=2;k<q.length;k+=2)r.lineTo(q[k],q[k+1]);}
+  trailPath=p;rarePath=r;requestRender();
 }
+let selSegCache=null;
+function selSegObj(){if(!selSeg)return null;const N=getNet();if(!N)return null;
+  if(!selSegCache||selSegCache.ver!==N.ver||selSegCache.x!==selSeg.x||selSegCache.y!==selSeg.y)selSegCache={ver:N.ver,x:selSeg.x,y:selSeg.y,s:segAt(selSeg.x,selSeg.y,3)};
+  return selSegCache.s;}
 /* everything under the markers is painted on one screen-sized canvas: only what is on screen costs memory,
    however far you zoom out (the old full-size layer could make phones run out of memory and reload) */
 const cv=$("#cv"),cx=cv.getContext("2d");let cvDpr=1;
 function sizeCanvas(){cvDpr=Math.min(window.devicePixelRatio||1,3);const w=Math.max(1,Math.round(W*cvDpr)),h=Math.max(1,Math.round(H*cvDpr));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.width=W+"px";cv.style.height=H+"px";}}
 function setView(){const a=view.r*DR,c=Math.cos(a)*view.s*cvDpr,n=Math.sin(a)*view.s*cvDpr;cx.setTransform(c,n,-n,c,view.tx*cvDpr,view.ty*cvDpr);}
+function pill(x,y,text,bg,fs){cx.font="800 "+fs+"px \"Overpass\",system-ui,sans-serif";const w=cx.measureText(text).width+fs*1.2,h=fs*1.75;
+  cx.fillStyle=bg;cx.beginPath();if(cx.roundRect)cx.roundRect(x-w/2,y-h/2,w,h,h/2);else cx.rect(x-w/2,y-h/2,w,h);cx.fill();
+  cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,x,y+fs*0.06);}
 function drawMap(){
   sizeCanvas();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
   const s=view.s,u=v=>v/s;
@@ -695,16 +800,23 @@ function drawMap(){
   for(const set of ["lo","hi"])for(const [,n] of kvNodes[set]){if(!n.ok)continue;cx.save();cx.transform(n.m[0],n.m[1],n.m[2],n.m[3],n.m[4],n.m[5]);cx.drawImage(n.img,0,0,256,256);cx.restore();}
   cx.restore();
   setView();cx.lineCap="round";cx.lineJoin="round";
-  if(state.filter.trails&&trailPath){cx.globalAlpha=.92;cx.strokeStyle="#E8261C";cx.lineWidth=u(Math.max(2.2,Math.min(4.2,1.6+s*0.45)));cx.stroke(trailPath);}
-  const sel=selectedId,top=[];
-  for(const it of ITEMS){
-    if(!isShown(it))continue;const c=catOf(it).c,isSel=it.id===sel;
-    for(const ar of it.areas||[]){const p=flatPath(ar,true);cx.globalAlpha=isSel?.45:.28;cx.fillStyle=c;cx.fill(p);cx.globalAlpha=isSel?1:.55;cx.strokeStyle=c;cx.lineWidth=u(1.5);cx.stroke(p);}
-    if(isSel){top.push(it);continue;}
-    if(state.filter.lines||it.cat==="birken")for(const f of it._lines)strokeItemLine(it,f,false,u);
-  }
+  const sel=selectedId,showLines=state.filter.lines;
+  /* areas, then the marked stretches as a soft band under the red trail */
+  for(const it of ITEMS){if(!isShown(it))continue;const c=catOf(it).c,isSel=it.id===sel;
+    for(const ar of it.areas||[]){const p=flatPath(ar,true);cx.globalAlpha=isSel?.4:.16;cx.fillStyle=c;cx.fill(p);if(isSel){cx.globalAlpha=.7;cx.strokeStyle=c;cx.lineWidth=u(1.5);cx.stroke(p);}}}
+  const bw=Math.max(7,Math.min(15,4.5+3*s));
+  for(const it of ITEMS){if(!isShown(it)||it.cat==="birken"||!it._lines.length)continue;const isSel=it.id===sel;if(!showLines&&!isSel)continue;
+    cx.globalAlpha=isSel?.62:.3;cx.strokeStyle=catOf(it).c;cx.lineWidth=u(isSel?bw+5:bw);for(const f of it._lines)cx.stroke(flatPath(f));}
+  const tw=Math.max(2.2,Math.min(4.2,1.6+s*0.45));
+  if(state.filter.trails&&trailPath){cx.globalAlpha=.92;cx.strokeStyle="#E8261C";cx.lineWidth=u(tw);cx.stroke(trailPath);
+    if(rarePath){cx.globalAlpha=1;cx.strokeStyle="#fff";cx.lineWidth=u(tw+1.5);cx.setLineDash([u(9),u(6)]);cx.lineDashOffset=0;cx.globalAlpha=.6;cx.stroke(rarePath);cx.globalAlpha=.95;cx.strokeStyle="#E8261C";cx.lineWidth=u(tw);cx.stroke(rarePath);cx.setLineDash([]);}}
   for(const it of ITEMS){if(!isShown(it))continue;for(const f of it.dashed||[]){cx.globalAlpha=.95;cx.strokeStyle="#E3341C";cx.lineWidth=u(3.5);cx.setLineDash([u(8),u(5)]);cx.stroke(flatPath(f));cx.setLineDash([]);}}
-  for(const it of top)for(const f of it._lines)strokeItemLine(it,f,true,u);
+  for(const it of ITEMS){if(it.cat!=="birken"||!isShown(it))continue;const isSel=it.id===sel;
+    cx.globalAlpha=isSel?1:.85;cx.strokeStyle="#F02BC8";cx.lineCap="butt";cx.lineWidth=u(isSel?8:4.5);cx.setLineDash([u(7),u(4)]);for(const f of it._lines)cx.stroke(flatPath(f));cx.setLineDash([]);cx.lineCap="round";}
+  /* the bit of trail you tapped */
+  const ss=selSegObj();
+  if(ss){const p=flatPath(ss.pts);cx.globalAlpha=1;cx.strokeStyle="#fff";cx.lineWidth=u(11);cx.stroke(p);cx.strokeStyle="#1463D6";cx.lineWidth=u(6);cx.stroke(p);
+    for(const k of [0,ss.pts.length-2]){cx.beginPath();cx.arc(ss.pts[k],ss.pts[k+1],u(6.5),0,7);cx.fillStyle="#fff";cx.fill();cx.strokeStyle="#1463D6";cx.lineWidth=u(3);cx.stroke();}}
   const w=Math.max(2.5,Math.min(11,1.8*s));
   for(const t of trackPaths){
     if(t.k==="trk"){cx.globalAlpha=.3;cx.strokeStyle="#06222C";cx.lineWidth=u(w+1.2);cx.stroke(t.p);cx.globalAlpha=.75;cx.strokeStyle="#00B8E6";cx.lineWidth=u(w);cx.stroke(t.p);}
@@ -713,11 +825,23 @@ function drawMap(){
   if(arrowPath){cx.globalAlpha=.8;cx.strokeStyle="#151515";cx.lineWidth=u(Math.max(2,routeW*0.4));cx.stroke(arrowPath);}
   if(recPath){cx.globalAlpha=.3;cx.strokeStyle="#06222C";cx.lineWidth=u(w+1.2);cx.stroke(recPath);cx.globalAlpha=.85;cx.strokeStyle="#00B8E6";cx.lineWidth=u(w);cx.stroke(recPath);}
   cx.globalAlpha=1;cx.setLineDash([]);
-}
-function strokeItemLine(it,f,isSel,u){
-  const p=flatPath(f);
-  if(it.cat==="birken"){cx.globalAlpha=isSel?1:.8;cx.strokeStyle="#F02BC8";cx.lineCap="butt";cx.lineWidth=u(isSel?9:5);cx.setLineDash([u(7),u(4)]);cx.stroke(p);cx.setLineDash([]);cx.lineCap="round";return;}
-  cx.globalAlpha=isSel?.85:.42;cx.strokeStyle=catOf(it).c;cx.lineWidth=u(isSel?10:7);cx.stroke(p);
+  /* screen-space text: names along stretches, distances */
+  cx.setTransform(cvDpr,0,0,cvDpr,0,0);
+  for(const t of lineTexts){const q=toScreen(t.mx,t.my);if(q[0]<-200||q[0]>W+200||q[1]<-200||q[1]>H+200)continue;
+    cx.save();cx.translate(q[0],q[1]);cx.rotate(t.ang+view.r*DR);cx.font=LINE_FONT;cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";
+    cx.strokeStyle="rgba(255,255,255,.95)";cx.lineWidth=4;cx.strokeText(t.text,0,0);cx.fillStyle=t.col;cx.fillText(t.text,0,0);
+    if(t.it.id===sel){cx.fillRect(-t.w/2+6,8,t.w-12,2);}cx.restore();}
+  const N=state.filter.trails?getNet():null;
+  if(N&&state.filter.dist&&T&&s>=0.6){
+    /* distance tags where they don't cover names */
+    const used=[];for(const t of lineTexts){const q=toScreen(t.mx,t.my),a=t.ang+view.r*DR,hw=(t.w*Math.abs(Math.cos(a))+t.h*Math.abs(Math.sin(a)))/2,hh=(t.w*Math.abs(Math.sin(a))+t.h*Math.abs(Math.cos(a)))/2;used.push([q[0]-hw,q[1]-hh,q[0]+hw,q[1]+hh]);}
+    for(const L of labelRects){const it=itemById(L.id);if(!it)continue;const q=toScreen(it.x,it.y);used.push([q[0]+L.dx,q[1]+L.dy,q[0]+L.dx+L.w,q[1]+L.dy+L.h]);}
+    for(const sg of N.S){if(sg===ss||sg.len*s<120)continue;const m=segMid(sg),q=toScreen(m[0],m[1]);if(q[0]<-40||q[0]>W+40||q[1]<-20||q[1]>H+20)continue;
+      const R=[q[0]-28,q[1]-11,q[0]+28,q[1]+11];if(used.some(o=>R[0]<o[2]&&R[2]>o[0]&&R[1]<o[3]&&R[3]>o[1]))continue;used.push(R);
+      pill(q[0],q[1],fmtDist(segMeters(sg)),"rgba(150,25,18,.88)",10.5);}
+  }
+  if(ss&&T){const m=segMid(ss),q=toScreen(m[0],m[1]);pill(q[0],q[1]-20,fmtDist(segMeters(ss)),"#1463D6",14);}
+  cx.globalAlpha=1;
 }
 let routeW=5;
 function render(){
@@ -728,7 +852,12 @@ function render(){
   if(routePx.length&&Math.abs(view.s-lastArrowS)/view.s>0.12)buildArrows();
   drawMap();
   const key=view.s.toFixed(4)+"|"+view.r.toFixed(2)+"|"+W+"|"+H;
-  if(layoutDirty||key!==layoutKey){layoutKey=key;layoutLabels();}
+  /* while you pinch, names are re-placed at most every 8 % of zoom; a full pass follows when the map settles */
+  if(layoutDirty||key!==layoutKey){
+    const busy=(g&&(g.type==="pinch"||g.type==="pan"))||anim||inertia||performance.now()<wheelBusy,sameRot=Math.abs(view.r-layoutR)<0.5,near=Math.abs(Math.log(view.s/layoutS))<0.08;
+    if(!layoutDirty&&busy&&sameRot&&near&&layoutKey.endsWith("|"+W+"|"+H)){clearTimeout(layoutTimer);layoutTimer=setTimeout(()=>{layoutDirty=true;requestRender();},140);}
+    else{layoutKey=key;layoutS=view.s;layoutR=view.r;layoutLabels();}
+  }
   for(const [,n] of poiNodes){if(n.hidden)continue;const q=toScreen(n._it.x,n._it.y);n.style.transform="translate("+q[0].toFixed(1)+"px,"+q[1].toFixed(1)+"px)";}
   if(gps&&T){
     const q=ride&&ride.locked&&rideDisp?rideDisp:toPx(gps.lat,gps.lng),sc=toScreen(q[0],q[1]);
@@ -760,7 +889,7 @@ function render(){
 
 
 /* ---------- gestures ---------- */
-const pointers=new Map();let g=null,lpTimer=null,lastTap={t:0,x:0,y:0},samples=[],inertia=null;
+const pointers=new Map();let penSeen=false,g=null,lpTimer=null,lastTap={t:0,x:0,y:0},samples=[],inertia=null;
 const local=e=>({x:e.clientX-mapRect.left,y:e.clientY-mapRect.top});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 function stopInertia(){if(inertia){cancelAnimationFrame(inertia);inertia=null;}}
@@ -773,7 +902,7 @@ function startInertia(){
   inertia=requestAnimationFrame(step);
 }
 mapEl.addEventListener("pointerdown",e=>{
-  if(e.target.closest(".ctrls,.sheet,#banner,.rbtn,#rideDash,#planBar,#penBar,#adjBar,#toast,#statusBtn,#attr"))return;
+  if(e.target.closest(".ctrls,.sheet,#banner,.rbtn,#rideDash,#planBar,#penBar,#adjBar,#toast,#statusBtn,#attr,#unsaved"))return;
   if(ride&&ride.locked)return;
   if(ride)rideTouched();
   if(e.pointerType==="mouse"&&e.button!==0)return;
@@ -782,7 +911,9 @@ mapEl.addEventListener("pointerdown",e=>{
   stopInertia();cancelAnim();
   const p=local(e);pointers.set(e.pointerId,p);
   if(pointers.size===2&&g&&g.type==="dragpt"&&g.moved)movePlanPoint(g.idx,plan.pts[g.idx][0],plan.pts[g.idx][1],true);
-  if(pointers.size===1&&mode==="pen"&&pen){clearTimeout(lpTimer);g={type:"pen",pts:[p]};pen.raw=g.pts;return;}
+  if(e.pointerType==="pen")penSeen=true;
+  /* with Apple Pencil the pencil draws and fingers move the map */
+  if(pointers.size===1&&mode==="pen"&&pen&&!(penSeen&&e.pointerType==="touch")){clearTimeout(lpTimer);g={type:"pen",pts:[p]};pen.raw=g.pts;return;}
   if(pointers.size===2&&g&&g.type==="pen"){pen.raw=null;requestRender();}
   if(pointers.size===1&&mode==="plan"&&plan){const hp=hitPlanPoint(p);if(hp>=0){g={type:"dragpt",idx:hp,sx:p.x,sy:p.y,moved:false};return;}}
   if(pointers.size===1){
@@ -828,7 +959,7 @@ function endPointer(e){
 }
 mapEl.addEventListener("pointerup",endPointer);mapEl.addEventListener("pointercancel",endPointer);
 mapEl.addEventListener("wheel",e=>{if(e.target.closest(".sheet"))return;e.preventDefault();if(ride&&ride.locked)return;if(ride)rideTouched();mapRect=mapEl.getBoundingClientRect();const p=local(e);
-  const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(p.x,p.y,view.s*Math.exp(-dy*0.0016),false);setFollow(false);},{passive:false});
+  wheelBusy=performance.now()+220;const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(p.x,p.y,view.s*Math.exp(-dy*0.0016),false);setFollow(false);},{passive:false});
 mapEl.addEventListener("contextmenu",e=>{if(!e.target.closest(".sheet"))e.preventDefault();});
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z")){if(mode==="plan"){e.preventDefault();planUndo();}else if(mode==="pen"){e.preventDefault();$("#penUndo").click();}return;}
@@ -836,23 +967,24 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))re
   if(e.key==="+"||e.key==="=")zoomAt(W/2,H/2,view.s*1.5,true);else if(e.key==="-")zoomAt(W/2,H/2,view.s/1.5,true);
   else if(e.key==="Escape"){if(mode==="plan"){endPlan();setTab("rutter");}else if(mode==="pen"){endPen();setTab("platser");}else if(mode==="adjust")endAdjust(false);else if(mode.startsWith("place"))cancelPlacing();else closeSheet();}});
 
-/* what did the finger hit? markers first, then labels, then lines and areas */
+/* what did the finger hit? markers first, then names, then the marked stretches */
 function hitItem(p){
   let best=null,bd=1e9;
-  for(const [,n] of poiNodes){if(n.hidden)continue;const it=n._it,q=toScreen(it.x,it.y),r=Math.max(20,mkRadius(it)+6),d=Math.hypot(p.x-q[0],p.y-q[1]);if(d<r&&d<bd){bd=d;best=it;}}
+  for(const [,n] of poiNodes){if(n.hidden||n.classList.contains("zh"))continue;const it=n._it,r=mkRadius(it);if(!r)continue;const q=toScreen(it.x,it.y),d=Math.hypot(p.x-q[0],p.y-q[1]);if(d<Math.max(20,r+6)&&d<bd){bd=d;best=it;}}
   if(best)return best;
   for(const L of labelRects){const it=itemById(L.id);if(!it||!isShown(it))continue;const q=toScreen(it.x,it.y);
     if(p.x>=q[0]+L.dx-4&&p.x<=q[0]+L.dx+L.w+4&&p.y>=q[1]+L.dy-4&&p.y<=q[1]+L.dy+L.h+4)return it;}
+  for(const t of lineTexts){const q=toScreen(t.mx,t.my),a=-(t.ang+view.r*DR),dx=p.x-q[0],dy=p.y-q[1],lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
+    if(Math.abs(lx)<=t.w/2+4&&Math.abs(ly)<=t.h/2+5)return t.it;}
   const m=toImg(p.x,p.y),tol=14/view.s;
-  for(const it of ITEMS){if(!isShown(it))continue;if(!state.filter.lines&&it.cat!=="birken")continue;if(!it._lines.length)continue;const b=itemBox(it);
+  for(const it of ITEMS){if(!isShown(it))continue;if(!state.filter.lines&&it.cat!=="birken"&&it.id!==selectedId)continue;if(!it._lines.length)continue;const b=itemBox(it);
     if(m[0]<b[0]-tol||m[0]>b[2]+tol||m[1]<b[1]-tol||m[1]>b[3]+tol)continue;
     for(const f of it._lines)for(let k=2;k<f.length;k+=2){const x0=f[k-2],y0=f[k-1],dx=f[k]-x0,dy=f[k+1]-y0,L2=dx*dx+dy*dy;
       let u=L2>0?((m[0]-x0)*dx+(m[1]-y0)*dy)/L2:0;u=Math.max(0,Math.min(1,u));const d=Math.hypot(x0+u*dx-m[0],y0+u*dy-m[1]);
-      const pr=it.cat==="birken"?d+tol*0.4:d;if(d<tol&&pr<bd){bd=pr;best=it;}}}
-  if(best)return best;
-  for(const it of ITEMS){if(!isShown(it)||!it.areas)continue;for(const a of it.areas){if(inPoly(m,a))return it;}}
-  return null;
+      const pr=(it.cat==="birken"?d+tol*0.4:d)-(it.id===selectedId?tol*0.3:0);if(d<tol&&pr<bd){bd=pr;best=it;}}}
+  return best;
 }
+function hitArea(m){for(const it of ITEMS){if(!isShown(it)||!it.areas)continue;for(const a of it.areas){if(inPoly(m,a))return it;}}return null;}
 function inPoly(p,f){let c=false;for(let i=0,j=f.length-2;i<f.length;j=i,i+=2){const xi=f[i],yi=f[i+1],xj=f[j],yj=f[j+1];if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)c=!c;}return c;}
 function inMap(x,y){return x>=0&&y>=0&&x<=IMG_W&&y<=IMG_H;}
 
@@ -866,8 +998,11 @@ function onTap(p){
   if(mode==="placePin"){if(!inMap(ix,iy))return;setPlacing(null);openSheet("pinEdit",{x:ix,y:iy});return;}
   if(mode==="movePin"){if(!inMap(ix,iy))return;const id=moveId;setPlacing(null);finishMove(id,ix,iy);return;}
   if(mode==="placeCalib"){if(!inMap(ix,iy))return;setPlacing(null);pendingPoint={x:ix,y:iy};requestRender();openSheet("calibPoint");return;}
-  const hit=hitItem(p);if(hit){openItem(hit.id);return;}
-  if(selectedId&&sheet&&sheet.name==="pinView"){closeSheet();lastTap={t:0,x:0,y:0};return;}
+  const hit=hitItem(p),tol=14/view.s;
+  if(hit){const pk=hit._lines.length&&state.filter.trails?segPick(ix,iy,tol):null;openItem(hit.id,false,pk);return;}
+  if(state.filter.trails){const pk=segPick(ix,iy,tol);if(pk){openSeg(pk);return;}}
+  const ar=hitArea([ix,iy]);if(ar){openItem(ar.id);return;}
+  if(sheet&&(sheet.name==="pinView"&&selectedId||sheet.name==="seg")){closeSheet();lastTap={t:0,x:0,y:0};return;}
   const now=performance.now();
   if(now-lastTap.t<320&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<30){zoomAt(p.x,p.y,view.s*2,true);lastTap.t=0;}
   else lastTap={t:now,x:p.x,y:p.y};
@@ -1033,29 +1168,10 @@ function stopCompass(){window.removeEventListener("deviceorientationabsolute",on
 function requestCompass(){try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){DeviceOrientationEvent.requestPermission().then(s=>{if(s==="granted")startCompass();}).catch(()=>{});}else startCompass();}catch(e){}}
 
 /* ---------- ski trail network: snapping and routing (coordinates in map units) ---------- */
-function makeNet(raw){
-  const nn=raw.n.length/2,nx=new Float64Array(nn),ny=new Float64Array(nn);
-  let ax=0,ay=0;for(let i=0;i<nn;i++){ax+=raw.n[2*i];ay+=raw.n[2*i+1];nx[i]=ax/2;ny[i]=ay/2;}
-  const E=[],adj=Array.from({length:nn},()=>[]),CELL=40,grid=new Map();
-  raw.e.forEach((e,ei)=>{
-    const a=e[0],b=e[1];const pts=[nx[a],ny[a]];
-    let px=nx[a]*2,py=ny[a]*2;
-    for(let k=2;k<e.length;k+=2){px+=e[k];py+=e[k+1];pts.push(px/2,py/2);}
-    pts.push(nx[b],ny[b]);
-    const cum=[0];for(let k=2;k<pts.length;k+=2)cum.push(cum[cum.length-1]+Math.hypot(pts[k]-pts[k-2],pts[k+1]-pts[k-1]));
-    const len=cum[cum.length-1];
-    E.push({a,b,pts,cum,len,fac:1});adj[a].push(ei);if(b!==a)adj[b].push(ei);
-    for(let k=0;k+2<pts.length;k+=2){
-      const x0=Math.floor(Math.min(pts[k],pts[k+2])/CELL),x1=Math.floor(Math.max(pts[k],pts[k+2])/CELL),y0=Math.floor(Math.min(pts[k+1],pts[k+3])/CELL),y1=Math.floor(Math.max(pts[k+1],pts[k+3])/CELL);
-      for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const key=gx*10000+gy;let c=grid.get(key);if(!c)grid.set(key,c=[]);c.push(ei,k>>1);}
-    }
-  });
-  return {nn,nx,ny,E,adj,CELL,grid};
-}
-function netSnap(N,x,y,maxd){
+function netSnap(N,x,y,maxd,ok){
   let best=null;const r=Math.ceil(maxd/N.CELL),gx=Math.floor(x/N.CELL),gy=Math.floor(y/N.CELL),seen=new Set();
   for(let i=gx-r;i<=gx+r;i++)for(let j=gy-r;j<=gy+r;j++){const c=N.grid.get(i*10000+j);if(!c)continue;
-    for(let q=0;q<c.length;q+=2){const ei=c[q],s=c[q+1],key=ei*100000+s;if(seen.has(key))continue;seen.add(key);
+    for(let q=0;q<c.length;q+=2){const ei=c[q],s=c[q+1],key=ei*100000+s;if(seen.has(key))continue;seen.add(key);if(ok&&!ok(N.E[ei]))continue;
       const p=N.E[ei].pts,x0=p[2*s],y0=p[2*s+1],x1=p[2*s+2],y1=p[2*s+3],dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;
       let t=L2>0?((x-x0)*dx+(y-y0)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const qx=x0+t*dx,qy=y0+t*dy,d=Math.hypot(x-qx,y-qy);
       if(d<=maxd&&(!best||d<best.d))best={e:ei,s,t,x:qx,y:qy,d,along:N.E[ei].cum[s]+t*Math.sqrt(L2)};}}
@@ -1095,8 +1211,7 @@ function netRoute(N,A,B){
 
 
 /* ---------- plan a route: tap to add, drag to move, tap the line to insert ---------- */
-let NET=null,plan=null;const SNAP_MAX=25;
-function getNet(){if(NET)return NET;const el=document.getElementById("trailnet");if(!el)return null;try{NET=makeNet(JSON.parse(el.textContent));}catch(e){NET=null;}return NET;}
+let plan=null;const SNAP_MAX=25;
 function polyLen(pts){let L=0;for(let k=2;k<pts.length;k+=2)L+=Math.hypot(pts[k]-pts[k-2],pts[k+1]-pts[k-1]);return L;}
 function newPlan(){return {pts:[],snaps:[],segs:[],snap:true,sel:null,hist:[]};}
 function startPlan(restore){
@@ -1324,7 +1439,7 @@ const safeName=s=>String(s).replace(/[^\wåäöÅÄÖøØæÆ\- ]+/g,"").trim().
 function publishData(){
   const clean=it=>{const o={};for(const k of ["id","cat","name","note","x","y","stars","more","lines","areas","dashed","nopin","by","added"]){if(it[k]!=null&&it[k]!==""&&!(Array.isArray(it[k])&&!it[k].length))o[k]=it[k];}return o;};
   const calib=(state.calib.length>=2?state.calib:DATA.calib).map(calibOut);
-  const out={v:1,title:DATA.title||"Sjusjoen by Hagström",updated:new Date().toISOString().slice(0,10),calib};const sh=curShift();if(sh.x||sh.y)out.shift={x:sh.x,y:sh.y};out.items=ITEMS.map(clean);return out;
+  const out={v:1,title:DATA.title||"Sjusjoen by Hagström",updated:new Date().toISOString().slice(0,10),calib};const sh=curShift();if(sh.x||sh.y)out.shift={x:sh.x,y:sh.y};const tr=curTrails();if(tr.add.length||tr.del.length||tr.rare.length)out.trails=tr;out.ortDone=1;out.items=ITEMS.map(clean);return out;
 }
 $("#importFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
@@ -1366,8 +1481,8 @@ function setTab(t,open){
   requestRender();
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{if(mode==="plan")return;setTab(b.dataset.tab);}));
-function openSheet(name,data){sheet={name,data:data||{}};sheetEl.hidden=false;sheetEl.classList.remove("away");drawSheet();sheetBody.scrollTop=0;}
-function closeSheet(){sheet=null;sheetEl.hidden=true;pendingPoint=null;selectItem(null);
+function openSheet(name,data){if(name!=="seg"&&!(name==="pinView"&&data&&data.seg))selSeg=null;sheet={name,data:data||{}};sheetEl.hidden=false;sheetEl.classList.remove("away");drawSheet();sheetBody.scrollTop=0;}
+function closeSheet(){sheet=null;sheetEl.hidden=true;pendingPoint=null;selSeg=null;selectItem(null);
   if(tab!=="karta"){tab="karta";setNav("karta");}
   requestRender();}
 $("#sheetClose").addEventListener("click",()=>{if(mode==="planSave"){ACT.planBack();return;}closeSheet();});
@@ -1376,24 +1491,31 @@ function drawSheet(){const f=SHEETS[sheet.name];if(!f)return;const keep=sheetBod
 function noCalibNote(what){return '<div class="status warn">'+what+' <button class="btn" style="margin-top:8px" data-act="goCalib">Kalibrera kartan</button></div>';}
 function myPx(){return gps&&T?toPx(gps.lat,gps.lng):null;}
 function distTo(it){const me=myPx();return me?Math.hypot(it.x-me[0],it.y-me[1])/T.ppm:null;}
-function iconHtml(it){const c=catOf(it);if(c.lineOnly)return '<span class="ic lnx" style="--c:'+c.c+'"></span>';
+function iconHtml(it){const c=catOf(it);if(c.lineOnly||(it._lines||it.lines||[]).length)return '<span class="ic lnx" style="--c:'+c.c+'"></span>';
+  if(c.tri)return '<span class="ic">'+TRI_SVG(c.c).replace("<svg ",'<svg width="21" height="19" ')+'</span>';
+  if(it.cat==="ort")return '<span class="ic" style="font:800 11px/1 Overpass,sans-serif;letter-spacing:.08em;color:#4A3B2C">ORT</span>';
   return c.icon?'<span class="ic em" style="--c:'+c.c+'">'+c.e+'</span>':'<span class="ic dot" style="--c:'+c.c+'"></span>';}
-function legendHtml(){return '<ul class="legend">'+
-  '<li><span class="tag" style="--c:var(--namn)">Exempeltext</span>Hagströms mycket officiella namn</li>'+
-  '<li><span class="tag" style="--c:var(--koll)">Exempeltext</span>Ställen att ha koll på</li>'+
+function legendHtml(){const tri=c=>'<span class="sym" style="height:19px">'+TRI_SVG(c).replace("<svg ",'<svg width="21" height="19" ')+'</span>';return '<ul class="legend">'+
+  '<li><span class="txt">Motorvägen</span>Hagströms mycket officiella namn</li>'+
+  '<li><span class="band"></span>Officiell sträcka (namnet står längs linjen)</li>'+
+  '<li><span class="sym"><span class="dotm"></span></span>Officiellt namn på en plats</li>'+
+  '<li><span class="ortx">ROMASEN</span>Ortnamn</li>'+
+  '<li>'+tri("#F07800")+'Ställen att ha koll på – tryck för att läsa</li>'+
+  '<li>'+tri("#D7261E")+'Varning</li>'+
   '<li><span class="bk"></span>Birkenspåret</li>'+
-  '<li><span class="ico">⭐</span>Riktigt fint enligt Gustav!</li>'+
-  '<li><span class="ico">📷</span>Dags för selfie</li></ul>';}
+  '<li><span class="rare"></span>Spåras sällan</li>'+
+  '<li><span class="ico">📷</span>Dags för selfie</li>'+
+  '<li><span class="ico" style="color:#B88600;font-weight:800;font-size:14px">★4,5</span>Snittbetyg från familj och vänner</li></ul>';}
 function hanvisning(){return '<p class="hint"><b>Hänvisningar:</b> Kartan skall alltid läsas tillsammans med aktuell spårstatus på <a href="'+SPORRAPPORT+'" target="_blank" rel="noopener">sporet.no</a>. Vissa markerade spår spåras sällan.</p>';}
 function pendingHtml(){
-  if(!isAdmin()){const n=state.own.length;if(!n||!contribOn())return "";
+  if(!isAdmin()){const n=unsharedOwn().length;if(!n||!contribOn())return "";
     return '<div class="status warn">'+(n===1?"1 plats":n+" platser")+' syns bara för dig. <div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="shareAll">Dela med alla</button></div></div>';}
   const n=pendingCount();if(!n)return "";const gh=ghConf();
   return '<div class="status warn">Du har '+n+(n===1?" ändring":" ändringar")+' som bara syns för dig. <div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="'+(gh?"ghSave":"publish")+'">Spara för alla</button></div></div>';}
 function sortItems(list){
   const me=myPx();
   if(me)return list.slice().sort((a,b)=>Math.hypot(a.x-me[0],a.y-me[1])-Math.hypot(b.x-me[0],b.y-me[1]));
-  return list.slice().sort((a,b)=>(b.cat==="hytta")-(a.cat==="hytta")||(b.stars||0)-(a.stars||0)||String(a.name).localeCompare(String(b.name),"sv"));
+  return list.slice().sort((a,b)=>(b.cat==="hytta")-(a.cat==="hytta")||avgRating(b.id)-avgRating(a.id)||String(a.name).localeCompare(String(b.name),"sv"));
 }
 function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[øö]/g,"o").replace(/[æä]/g,"a").replace(/”|"/g,"");}
 function placeRows(q){
@@ -1403,24 +1525,24 @@ function placeRows(q){
   if(!list.length)return '<li><p class="hint" style="padding:12px 2px">'+(q?"Inget matchar “"+esc(q)+"”.":"Inget att visa med nuvarande filter.")+'</p></li>';
   return list.map(it=>{const c=catOf(it);let sub=catShort(c);const d=distTo(it);if(d!=null)sub+=" · "+fmtDist(d)+" bort";else if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));
     if(!it.builtin)sub+=" · bara hos dig";else if(it.by)sub+=" · av "+it.by;if(it.note)sub+=" · "+it.note;
-    return '<li><button class="row" data-act="openPin" data-id="'+esc(it.id)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+esc(it.name||c.n)+(it.stars?' <span class="stars">'+starStr(it.stars)+'</span>':"")+'</span><span class="t2">'+esc(sub)+"</span></span></button></li>";}).join("");
+    return '<li><button class="row" data-act="openPin" data-id="'+esc(it.id)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+esc(it.name||c.n)+(avgRating(it.id)?' <span class="stars">★'+fmtAvg(avgRating(it.id))+'</span>':"")+'</span><span class="t2">'+esc(sub)+"</span></span></button></li>";}).join("");
 }
 function filterCount(){const f=state.filter;return f.off.length+(f.stars?1:0)+((f.byOff||[]).length?1:0);}
 function updateBadge(){const n=filterCount(),b=$("#layerBtn .badge");b.hidden=!n;b.textContent=n;}
 const SHEETS={
 intro(){return '<h2>Sjusjoen by Hagström</h2><p>Längdspåren runt hyttan, med Hagströms mycket officiella namn och ställen att ha koll på.</p>'+legendHtml()+
-  '<ol class="steps"><li><b>Tryck på en plats</b> eller ett namn för att läsa mer.</li><li><b>Håll fingret</b> på kartan för att lägga till en egen plats.</li><li><b>Tryck på pilen</b> uppe till höger för att se var du är.</li><li><b>Lagerknappen</b> filtrerar vad som visas.</li><li><b>Spårstatus</b> uppe till vänster visar vilka spår som är körda idag.</li></ol>'+
+  '<ol class="steps"><li><b>Tryck på en plats</b>, en triangel eller ett namn för att läsa mer.</li><li><b>Tryck på ett rött spår</b> så ser du hur långt det är till nästa korsning, vad andra tyckt och kan sätta betyg.</li><li><b>Håll fingret</b> på kartan för att lägga till en egen plats.</li><li><b>Tryck på pilen</b> uppe till höger för att se var du är.</li><li><b>Lagerknappen</b> filtrerar vad som visas.</li><li><b>Spårstatus</b> uppe till vänster visar vilka spår som är körda idag.</li></ol>'+
   hanvisning()+'<div class="btns"><button class="btn primary wide" data-act="introSkip">Till kartan</button></div>';},
 platser(d){
   const q=d.q||"";const shown=ITEMS.filter(isShown).length,n=filterCount();
   return '<h2>Platser</h2><input class="search" id="pq" type="search" placeholder="Sök plats, t.ex. Motorvägen" value="'+esc(q)+'" autocomplete="off">'+
-  '<div class="btns" style="margin-top:10px"><button class="btn primary" data-act="newPin">+ Ny plats</button>'+(isAdmin()?'<button class="btn primary" data-act="newLine">✏️ Ny sträcka</button>':"")+'<button class="btn" data-act="openFilter">Filtrera'+(n?" ("+n+")":"")+'</button></div>'+pendingHtml()+
+  '<div class="btns" style="margin-top:10px"><button class="btn primary" data-act="newPin">+ Ny plats</button><button class="btn primary" data-act="newLine">✏️ Ny sträcka</button>'+(isAdmin()?'<button class="btn" data-act="trailNew">🎿 Nytt spår</button>':"")+'<button class="btn" data-act="openFilter">Filtrera'+(n?" ("+n+")":"")+'</button></div>'+pendingHtml()+
   '<p class="hint small" style="margin:8px 0 0">'+(q?"Söker bland alla "+ITEMS.length+" platser.":"Visar "+shown+" av "+ITEMS.length+" platser"+(gps&&T?", närmast först.":"."))+' Håll fingret på kartan för att lägga till en plats där.</p>'+
   '<ul class="list" id="plist">'+placeRows(q)+'</ul>'+
   (state.hidden.length?'<div class="btns"><button class="btn" data-act="showHidden">Borttagna platser ('+state.hidden.length+')</button></div>':"")+
   (isAdmin()?'<h3>Dela kartan</h3><p class="hint">Dina ändringar sparas först bara i den här webbläsaren. Tryck <b>Spara för alla</b> så hamnar de på GitHub och alla ser dem.</p>'+
    '<div class="btns"><button class="btn" data-act="ghSave">Spara för alla</button>'+(T?'<button class="btn" data-act="exportPins">Exportera som GPX</button>':"")+'</div>'
-  :'<h3>Lägga till platser</h3><p class="hint">'+(contribOn()?"Har du fått lösenordet till kartan kan du spara nya platser för alla, med ditt namn på. Andras platser kan bara den som sköter kartan ändra.":"Platser du lägger till sparas i den här webbläsaren och syns bara för dig.")+'</p>'+
+  :'<h3>Lägga till platser</h3><p class="hint">'+(contribOn()?"Har du fått lösenordet till kartan kan du spara nya platser och sträckor för alla, med ditt namn på, och sätta betyg och skriva kommentarer. Andras platser kan bara den som sköter kartan ändra.":"Platser du lägger till sparas i den här webbläsaren och syns bara för dig.")+'</p>'+
    (T?'<div class="btns"><button class="btn" data-act="exportPins">Exportera som GPX</button></div>':""));
 },
 filter(){
@@ -1430,47 +1552,61 @@ filter(){
   const byKeys=Object.keys(by).sort((x,y)=>(x==="Gustavs karta"?-1:y==="Gustavs karta"?1:x.localeCompare(y,"sv")));
   const byChips=byKeys.length>1?'<h3 style="margin-top:14px">Tillagd av</h3><div class="chips">'+byKeys.map(k=>'<button class="chip" data-act="togBy" data-by="'+esc(k)+'" aria-pressed="'+!(f.byOff||[]).includes(k)+'">'+(k==="Gustavs karta"?"🗺️ ":"👤 ")+esc(k)+' <span class="n">'+by[k]+'</span></button>').join("")+'</div>':"";
   return '<h2>Visa på kartan</h2><div class="chips">'+chips+'</div>'+byChips+
-  '<label class="toggle"><span>⭐ Bara riktigt fina enligt Gustav</span><input type="checkbox" data-tog="stars" '+(f.stars?"checked":"")+'></label>'+
-  '<label class="toggle"><span>Namnskyltar på kartan</span><input type="checkbox" data-tog="labels" '+(f.labels?"checked":"")+'></label>'+
+  '<label class="toggle"><span>★ Visa bara ★4 och uppåt</span><input type="checkbox" data-tog="stars" '+(f.stars?"checked":"")+'></label>'+
+  '<label class="toggle"><span>Namn på kartan</span><input type="checkbox" data-tog="labels" '+(f.labels?"checked":"")+'></label>'+
   '<label class="toggle"><span>Markerade sträckor</span><input type="checkbox" data-tog="lines" '+(f.lines?"checked":"")+'></label>'+
   '<label class="toggle"><span>Röda skidspår</span><input type="checkbox" data-tog="trails" '+(f.trails?"checked":"")+'></label>'+
+  '<label class="toggle"><span>Avstånd mellan korsningar</span><input type="checkbox" data-tog="dist" '+(f.dist?"checked":"")+'></label>'+
   '<div class="toggle"><span>Bakgrundskarta</span><span class="chips" style="margin:0"><button class="chip" data-act="setBase" data-base="topograatone" aria-pressed="'+(f.base!=="topo")+'">Gråtone</button><button class="chip" data-act="setBase" data-base="topo" aria-pressed="'+(f.base==="topo")+'">Färg</button></span></div>'+
   '<div class="btns"><button class="btn" data-act="filterAll">Visa allt</button><button class="btn" data-act="filterNone">Dölj alla platser</button><button class="btn primary" data-act="filterDone">Klar</button></div>'+
   '<p class="hint small">Visar '+ITEMS.filter(isShown).length+' av '+ITEMS.length+' platser.</p>';
+},
+seg(d){
+  const sg=segAt(d.x,d.y,3);if(!sg)return '<h2>Spårbiten finns inte längre</h2><p class="hint">Spåren har ändrats sedan du tryckte.</p>';
+  const parts=segStretches(sg);
+  let h='<div class="cathead" style="--c:#E8261C"><span class="sw"></span>Spårbit mellan korsningar'+(sg.rare?" · spåras sällan":"")+'</div>';
+  h+='<h2>'+esc(segTitle(sg))+'</h2><div class="segbig"><div class="big">'+fmtDist(segMeters(sg))+'</div><div>'+ratingSummary(sg)+'</div></div>';
+  if(parts.length)h+='<div class="part"><span class="hint small" style="align-self:center">Del av</span>'+parts.map(it=>'<button class="chip" data-act="openPin" data-id="'+esc(it.id)+'"><span class="sw ln" style="--c:'+catOf(it).c+'"></span>'+esc(it.name)+'</button>').join("")+'</div>';
+  if(sg.rare)h+='<p class="hint">Den här biten spåras sällan. Kolla <a href="'+SPORRAPPORT+'" target="_blank" rel="noopener">sporet.no</a> innan du åker.</p>';
+  h+=omdHtml(sg,d);
+  h+='<div class="btns">'+(T?'<button class="btn" data-act="segRoute">Spara som rutt</button>':"")+'</div>';
+  if(isAdmin())h+='<h3>Ändra spåren (admin)</h3><div class="btns"><button class="btn" data-act="segRare">'+(sg.rare?"Spåras som vanligt":"Spåras sällan")+'</button><button class="btn" data-act="trailNew">✏️ Rita nytt spår</button><button class="btn danger" data-act="segDel">Ta bort biten</button></div><p class="hint small">Ligger ett spår fel? Ta bort biten och rita ett nytt. Ändringarna syns för alla när du sparar.</p>';
+  return h;
 },
 pinView(d){
   const it=itemById(d.id);if(!it)return "<p>Platsen finns inte längre.</p>";const c=catOf(it);
   const admin=isAdmin(),mine=!it.builtin;
   let html='<h2>'+(c.icon?c.e+" ":"")+esc(it.name||c.n)+'</h2><div class="cathead" style="--c:'+c.c+'"><span class="sw"></span>'+esc(c.n)+(mine?" · bara hos dig":"")+(it.edited?" · ändrad av dig":"")+'</div>';
   if(it.by)html+='<p class="hint">👤 Tillagd av <b>'+esc(it.by)+'</b>'+(it.added?" · "+esc(new Date(it.added).toLocaleDateString("sv-SE",{day:"numeric",month:"short",year:"numeric"})):"")+'</p>';
-  if(it.stars)html+='<p class="stars">'+"⭐".repeat(Math.min(3,it.stars))+' Riktigt fint enligt Gustav!</p>';
+  html+='<p class="rsum">'+ratingSummary(it.id)+'</p>';
   if(it.note)html+="<p>"+esc(it.note).replace(/\n/g,"<br>")+"</p>";
   if(it._lines.length&&T)html+='<p class="hint">'+(it.cat==="birken"?"Markerad sträcka på kartan":"Sträckan")+' är cirka '+fmtDist(itemLen(it))+'.</p>';
   if(it.dashed)html+='<p class="hint">Den röda streckade biten spåras inte alltid.</p>';
+  if(d.seg){const sg=segAt(d.seg.x,d.seg.y,3);if(sg)html+='<div class="status">Biten du tryckte på är <b>'+fmtDist(segMeters(sg))+'</b> mellan två korsningar. <button class="lnk" data-act="openSegHere">Visa biten</button></div>';}
   if(T){const ll=toLL(it.x,it.y),dd=distTo(it);
     html+='<p class="hint mono small">'+fmtLL(ll[0],ll[1])+(dd!=null?" · "+fmtDist(dd)+" bort":"")+'</p>';}
+  if(it.builtin)html+=omdHtml(it.id,d);
   html+='<div class="btns">';
   if(it._lines.length)html+='<button class="btn" data-act="showWhole">Visa hela sträckan</button>'+(T?'<button class="btn" data-act="lineRoute">Följ som rutt</button>':"");
-  if(admin&&(!c.lineOnly||it.cat==="birken"))html+='<button class="btn" data-act="drawLine">✏️ '+(it._lines.length?"Rita om sträckan":"Rita sträcka")+'</button>';
+  if((admin||mine)&&(!c.lineOnly||it.cat==="birken"))html+='<button class="btn" data-act="drawLine">✏️ '+(it._lines.length?"Rita om sträckan":"Rita sträcka")+'</button>';
   if(T&&!c.lineOnly){const ll=toLL(it.x,it.y);html+='<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+ll[0].toFixed(6)+","+ll[1].toFixed(6)+'">Vägbeskrivning</a><button class="btn" data-act="copyLL">Kopiera koordinater</button>';}
   html+='</div>';
   if(mine&&!admin&&contribOn())html+='<div class="status warn">Den här platsen syns bara för dig.<div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="shareOne">Dela med alla</button></div></div>';
-  html+='<div class="btns">'+(admin||mine?'<button class="btn" data-act="editPin">Ändra</button>'+(!c.lineOnly&&!it.nopin?'<button class="btn" data-act="movePin">Flytta</button>':"")+'<button class="btn danger" data-act="delPin">Ta bort</button>':"")+'<button class="btn" data-act="backPins">Alla platser</button></div>';
-  if(admin&&it.builtin)html+='<p class="hint small">Ändringar gäller bara i din webbläsare tills du trycker Spara för alla. Borttagna platser kan alltid tas tillbaka.</p>';
+  html+='<div class="btns">'+(admin||mine?'<button class="btn" data-act="editPin">Ändra</button>'+(hasPin(it)?'<button class="btn" data-act="movePin">Flytta</button>':"")+'<button class="btn danger" data-act="delPin">Ta bort</button>':"")+'<button class="btn" data-act="backPins">Alla platser</button></div>';
   return html;
 },
 pinEdit(d){
-  const it=d.id?itemById(d.id):null;const cat=d.cat||(it&&it.cat)||(isAdmin()?"namn":"koll");const stars=d.stars!=null?d.stars:(it&&it.stars)||0;
-  const contrib=!it&&!d.lines&&!isAdmin()&&contribOn(),me=contribMe();
-  const pick=CATS.filter(c=>(!c.lineOnly||cat===c.id)&&(isAdmin()||(c.id!=="hytta"&&c.id!=="namn")||c.id===cat));
-  const lineInfo=d.lines&&T?'<div class="status ok">Sträcka på cirka '+fmtDist(d.lines.reduce((s,f)=>s+polyLenFlat(f),0)/T.ppm)+'. Ge den ett riktigt officiellt namn!</div>':"";
+  const it=d.id?itemById(d.id):null;const cat=d.cat&&(isAdmin()||!["hytta","namn","ort"].includes(d.cat))?d.cat:(it&&it.cat)||(isAdmin()?"namn":"koll");
+  const contrib=!it&&!isAdmin()&&contribOn(),me=contribMe();
+  const pick=CATS.filter(c=>(!c.lineOnly||cat===c.id)&&(isAdmin()||!["hytta","namn","ort"].includes(c.id)||c.id===cat));
+  const lineInfo=d.lines&&T?'<div class="status ok">Sträcka på cirka '+fmtDist(d.lines.reduce((s,f)=>s+polyLenFlat(f),0)/T.ppm)+'.'+(isAdmin()?" Ge den ett riktigt officiellt namn!":" Ge den ett namn och välj typ.")+'</div>':"";
   return '<h2>'+(it?"Ändra plats":d.lines?"Ny sträcka":"Ny plats")+'</h2>'+lineInfo+'<label class="field"><span>Namn</span><input id="pinName" maxlength="80" placeholder="t.ex. Backen där Kian inte kom upp" value="'+esc(d.name!=null?d.name:it?it.name:"")+'"></label>'+
   '<div class="field"><span>Typ</span><div class="chips">'+pick.map(c=>'<button class="chip" data-act="pickCat" data-cat="'+c.id+'" aria-pressed="'+(c.id===cat)+'"><span class="sw" style="--c:'+c.c+'"></span>'+(c.icon?c.e+" ":"")+esc(catShort(c))+"</button>").join("")+'</div>'+
-  (isAdmin()||(it&&!it.builtin&&stars)?'<div class="chips"><button class="chip" data-act="togStar" aria-pressed="'+(stars>0)+'">⭐ Riktigt fint</button></div>':"")+'</div>'+
+  '</div>'+
   '<label class="field"><span>Anteckning</span><textarea id="pinNote" maxlength="1000" placeholder="Vad ska man veta här?">'+esc(d.note!=null?d.note:it?it.note:"")+'</textarea></label>'+
   (contrib?'<label class="field"><span>Ditt namn</span><input id="cName" maxlength="40" autocomplete="name" placeholder="t.ex. Regina" value="'+esc(me.name||"")+'"></label>'+
     (me.pw&&!d.forcePw?'':'<label class="field"><span>Lösenord till kartan</span><input id="cPw" type="password" autocomplete="current-password" placeholder="Fått av Gustav"></label>')+
-    '<div class="btns"><button class="btn primary wide" data-act="contribNew">Spara för alla</button></div><div class="btns"><button class="btn" data-act="savePin">Spara bara för mig</button><button class="btn" data-act="cancelPin">Avbryt</button></div>'
+    '<div class="btns"><button class="btn primary wide" data-act="contribNew">Spara för alla</button></div><div class="btns"><button class="btn" data-act="savePin" data-local="1">Spara bara för mig</button><button class="btn" data-act="cancelPin">Avbryt</button></div>'
   :'<div class="btns"><button class="btn primary wide" data-act="savePin">Spara</button><button class="btn" data-act="cancelPin">Avbryt</button></div>')+
   (it&&it.builtin&&it.edited?'<div class="btns"><button class="btn" data-act="revertPin">Återställ Gustavs version</button></div>':"");
 },
@@ -1480,6 +1616,20 @@ share(d){
   '<label class="field"><span>Ditt namn</span><input id="cName" maxlength="40" autocomplete="name" placeholder="t.ex. Regina" value="'+esc(me.name||"")+'"></label>'+
   (me.pw&&!d.forcePw?'':'<label class="field"><span>Lösenord till kartan</span><input id="cPw" type="password" autocomplete="current-password" placeholder="Fått av Gustav"></label>')+
   '<div class="btns"><button class="btn primary wide" data-act="shareGo">Spara för alla</button></div><div class="btns"><button class="btn" data-act="backPins">Avbryt</button></div>';
+},
+unsaved(){
+  if(isAdmin()){
+    const own=state.own.length,ed=Object.keys(state.edits).length,hid=state.hidden.length,cal=state.calib.length>=2,sh=!!state.shift,tr=!!state.trails;
+    const ch=[own?(own===1?"1 ny plats":own+" nya platser"):"",ed?(ed===1?"1 ändrad plats":ed+" ändrade platser"):"",hid?(hid===1?"1 borttagen plats":hid+" borttagna platser"):"",tr?"ändrade spår":"",cal?"egen kalibrering":"",sh?"justerad bakgrund":""].filter(Boolean);
+    if(!ch.length)return '<h2>Allt är sparat</h2><p>Det finns inga ändringar som bara syns för dig.</p><div class="btns"><button class="btn" data-act="filterDone">Stäng</button></div>';
+    return '<h2>Osparade ändringar</h2><p>Det här syns bara för dig tills du sparar för alla:</p><div class="status warn">'+esc(ch.join(", "))+'.</div>'+
+      '<div class="btns"><button class="btn primary wide" data-act="ghSave">Spara för alla nu</button></div>'+
+      '<div class="btns"><button class="btn danger" data-act="discardAll">Släng alla ändringarna</button><button class="btn" data-act="filterDone">Inte nu</button></div><p class="hint small">Den röda rutan ligger kvar tills du har sparat eller slängt.</p>';
+  }
+  const list=unsharedOwn();
+  if(!list.length)return '<h2>Allt är sparat</h2><div class="btns"><button class="btn" data-act="filterDone">Stäng</button></div>';
+  return '<h2>Inte delat än</h2><p>'+(list.length===1?"Den här platsen":"De här platserna")+' syns bara för dig:</p><ul class="list">'+list.map(o=>'<li><button class="row" data-act="openPin" data-id="'+esc(o.id)+'">'+iconHtml(Object.assign({_lines:o.lines||[]},o))+'<span class="tx"><span class="t1">'+esc(o.name)+'</span><span class="t2">'+esc(catShort(catOf(o)))+'</span></span></button></li>').join("")+'</ul>'+
+    '<div class="btns"><button class="btn primary wide" data-act="shareAll">Spara för alla</button></div><div class="btns"><button class="btn" data-act="keepLocal">Behåll bara hos mig</button></div>';
 },
 hiddenList(){
   const byId=new Map(DATA.items.map(i=>[i.id,i]));
@@ -1542,7 +1692,7 @@ kalib(){
       '<p class="hint small">Byter du GitHub-nyckel senare: tryck Byt lösenord igen (samma lösenord går bra), annars slutar det fungera för de andra.</p>'
     :'<p class="hint">Välj ett lösenord och ge det till familj och vänner. De anger det plus sitt namn när de sparar en plats.</p><label class="field"><span>Lösenord</span><input id="cNewPw" type="text" autocomplete="off" placeholder="minst 6 tecken"></label><div class="btns"><button class="btn primary" data-act="contribOn">Slå på</button></div>'):"";
   const contribUser=!gh&&contribOn()?'<h3>Lägga till platser</h3><p class="hint">'+(me.name?"Du sparar som <b>"+esc(me.name)+"</b>.":"När du sparar en ny plats frågar kartan efter ditt namn och lösenordet.")+'</p>'+(me.pw||me.name?'<div class="btns"><button class="btn" data-act="contribForget">Glöm namn och lösenord</button></div>':""):"";
-  const ghHtml=contribAdmin+contribUser+(gh?'<h3>Admin</h3>':'<details><summary>Admin (för den som sköter kartan)</summary>')+(gh?'<div class="status ok">Kopplad till <b>'+esc(gh.repo)+'</b>. Knappen <b>Spara för alla</b> skriver direkt till GitHub.</div><div class="btns"><button class="btn danger" data-act="ghForget">Ta bort nyckeln från den här enheten</button></div>':
+  const ghHtml=contribAdmin+contribUser+(gh?'<h3>Admin</h3><label class="field"><span>Ditt namn på betyg och kommentarer</span><input id="admName" maxlength="40" value="'+esc(adminName())+'"></label><div class="btns"><button class="btn" data-act="admNameSave">Spara namnet</button></div>':'<details><summary>Admin (för den som sköter kartan)</summary>')+(gh?'<div class="status ok">Kopplad till <b>'+esc(gh.repo)+'</b>. Knappen <b>Spara för alla</b> skriver direkt till GitHub.</div><div class="btns"><button class="btn danger" data-act="ghForget">Ta bort nyckeln från den här enheten</button></div>':
     '<p class="hint">Med en GitHub-nyckel sparar du ändringar för alla med en knapp. Nyckeln sparas bara på den här enheten och syns aldrig på sidan.</p>'+
     '<label class="field"><span>Repo (användarnamn/repo)</span><input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gustav/sjusjokartan" value="'+esc(ghGuess())+'"></label>'+
     '<label class="field"><span>Nyckel (fine-grained token)</span><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>'+
@@ -1556,7 +1706,7 @@ kalib(){
   '<details'+(usingPreset()?"":" open")+'><summary>Referenspunkter ('+P.length+')</summary><ul class="list">'+rows+'</ul></details>'+
   '<details><summary>Så hittar du koordinater</summary><p class="hint">Välj ett tydligt ställe, som en spårkorsning, en bro eller udden på en sjö. Öppna Google Maps, håll fingret på samma ställe tills en nål dyker upp och kopiera siffrorna, till exempel 61.17890, 10.69860. Eller ställ dig på platsen och använd mobilens GPS.</p></details>'+
   '<h3>Dina data</h3><p class="hint">Dina platser, ändringar, rutter och turer sparas i den här webbläsaren. Gör gärna en säkerhetskopia ibland.</p><div class="btns"><button class="btn" data-act="backup">Exportera säkerhetskopia</button><button class="btn" data-act="restore">Läs in fil</button>'+(isAdmin()?'<button class="btn" data-act="publish">Publicera för alla…</button>':"")+'</div>'+
-  '<p class="hint small">Version 2 · '+ITEMS.length+' platser · data från '+esc(DATA.updated||"")+'</p>';
+  '<p class="hint small">Version 4 · '+ITEMS.length+' platser · data från '+esc(DATA.updated||"")+'</p>';
 },
 calibPoint(){
   return '<h2>Egen referenspunkt</h2><p>Var ligger stället du markerade i verkligheten?</p><label class="field"><span>Koordinater (lat, long)</span><input id="calLL" inputmode="decimal" autocomplete="off" placeholder="61.17890, 10.69860"></label><div class="btns"><button class="btn primary wide" data-act="calSaveLL">Spara punkten</button></div>'+
@@ -1583,22 +1733,28 @@ function addCalib(lat,lng){
   if(T)toast("Punkten är sparad. Medelfelet är nu cirka "+Math.round(T.rms)+" m.",3500);
 }
 function onCalibChanged(){computeCalib();kvRelayout();buildTracks();requestRender();}
-function onItemsChanged(){rebuildItems();if(selectedId&&!itemById(selectedId))selectedId=null;rebuildPins();requestRender();refreshSheet();}
+function onItemsChanged(){rebuildItems();if(selectedId&&!itemById(selectedId))selectedId=null;rebuildPins();requestRender();refreshSheet();updateUnsaved();}
 
 /* ---------- places: select, open, add, edit, remove ---------- */
 function selectItem(id){if(selectedId===id)return;selectedId=id;rebuildPins();requestRender();}
 function revealItem(it){
   const a=viewArea(),q=toScreen(it.x,it.y);let s=view.s;
-  if(it.nopin||catOf(it).lineOnly){const b=itemBox(it);fitBox(b[0],b[1],b[2],b[3]);return;}
+  if(!hasPin(it)){const b=itemBox(it);fitBox(b[0],b[1],b[2],b[3]);return;}
   if(s<0.8)s=Math.min(1.4,Math.max(s,1.1));
   if(s!==view.s||q[0]<a[0]+40||q[0]>a[2]-70||q[1]<a[1]+70||q[1]>a[3]-40)animateTo(centerOn(it.x,it.y,s),350);
 }
-function openItem(id,noMove){
+function openItem(id,noMove,pick){
   const it=itemById(id);if(!it)return;
   if(!isShown(it)){toast("Platsen är dold av filtret, men visas medan du tittar på den.",3000);}
   tab="platser";setNav("platser");mode="browse";
-  selectedId=id;rebuildPins();openSheet("pinView",{id});
-  if(!noMove)revealItem(it);requestRender();
+  selectedId=id;rebuildPins();openSheet("pinView",pick?{id,seg:{x:pick.x,y:pick.y}}:{id});selSeg=pick?{x:pick.x,y:pick.y}:null;
+  if(!noMove&&!pick)revealItem(it);requestRender();
+}
+/* a bit of trail between two junctions */
+function openSeg(pk){
+  selectItem(null);mode="browse";openSheet("seg",{x:pk.x,y:pk.y});selSeg={x:pk.x,y:pk.y};requestRender();
+  const s=pk.s,a=viewArea(),m=segMid(s),q=toScreen(m[0],m[1]);
+  if(q[0]<a[0]+30||q[0]>a[2]-30||q[1]<a[1]+60||q[1]>a[3]-30)animateTo(centerOn(m[0],m[1]),350);
 }
 function finishMove(id,x,y){
   const it=itemById(id);moveId=null;if(!it)return;
@@ -1624,28 +1780,28 @@ const ACT={
   openPin(b){openItem(b.dataset.id);},
   openFilter(){openSheet("filter");},
   pickCat(b){sheetBody.querySelectorAll('[data-act="pickCat"]').forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));sheet.data.cat=b.dataset.cat;},
-  togStar(b){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));const it=sheet.data.id&&itemById(sheet.data.id);sheet.data.stars=on?Math.max(1,(it&&it.stars)||0):0;},
-  savePin(){const d=sheet.data;const name=$("#pinName").value.trim(),note=$("#pinNote").value.trim();
+  savePin(b){const d=sheet.data;const localOnly=!!(b&&b.dataset&&b.dataset.local);const name=$("#pinName").value.trim(),note=$("#pinNote").value.trim();
     const cat=(sheetBody.querySelector('[data-act="pickCat"][aria-pressed="true"]')||{}).dataset?.cat||"namn";
-    const stB=sheetBody.querySelector('[data-act="togStar"]');const starOn=stB?stB.getAttribute("aria-pressed")==="true":!!(d.id&&(itemById(d.id)||{}).stars);
     let id=d.id;
-    if(id){const it=itemById(id);const stars=starOn?Math.max(1,it.stars||0):0;
-      const upd={name:name||it.name,note,cat,stars};
+    if(id){const it=itemById(id);
+      const upd={name:name||it.name,note,cat};
       if(it.builtin){const base=DATA.items.find(i=>i.id===id)||{};const e=Object.assign({},state.edits[id]||{});
-        for(const k of ["name","note","cat","stars"]){if(JSON.stringify(base[k]??(k==="stars"?0:k==="note"?"":null))===JSON.stringify(upd[k]))delete e[k];else e[k]=upd[k];}
+        for(const k of ["name","note","cat"]){if(JSON.stringify(base[k]??(k==="note"?"":null))===JSON.stringify(upd[k]))delete e[k];else e[k]=upd[k];}
         if(Object.keys(e).length)state.edits[id]=e;else delete state.edits[id];}
       else Object.assign(state.own.find(p=>p.id===id),upd);}
-    else{id=uid();const o={id,cat,name:name||CAT[cat].n,note,x:+d.x.toFixed(1),y:+d.y.toFixed(1),stars:starOn?1:0,created:Date.now()};if(d.lines)o.lines=d.lines;state.own.push(o);}
+    else{id=uid();const o={id,cat,name:name||CAT[cat].n,note,x:+d.x.toFixed(1),y:+d.y.toFixed(1),created:Date.now()};if(localOnly)o.localOnly=true;if(d.lines)o.lines=d.lines;state.own.push(o);}
     commit();onItemsChanged();openItem(id,true);toast("Platsen är sparad.");},
   cancelPin(b){if(sheet.data.id){openItem(sheet.data.id,true);return;}if(sheet.data.lines){armConfirm(b,"Släng sträckan?",()=>openSheet("platser"));return;}openSheet("platser");},
   newLine(){startPen(null);},
   async contribNew(){const d=sheet.data;const name=$("#pinName").value.trim(),note=$("#pinNote").value.trim();
     const cat=(sheetBody.querySelector('[data-act="pickCat"][aria-pressed="true"]')||{}).dataset?.cat||"koll";
     const nm=$("#cName").value.trim(),pw=$("#cPw")?$("#cPw").value:contribMe().pw;
-    const ids=await contribSave([{cat,name:name||CAT[cat].n,note,x:+d.x.toFixed(1),y:+d.y.toFixed(1)}],nm,pw);
+    const ids=await contribSave([{cat,name:name||CAT[cat].n,note,x:+d.x.toFixed(1),y:+d.y.toFixed(1),lines:d.lines}],nm,pw);
     if(ids)openItem(ids[0],true);},
   shareOne(){openSheet("share",{ids:[sheet.data.id]});},
-  shareAll(){openSheet("share",{ids:state.own.map(o=>o.id)});},
+  shareAll(){openSheet("share",{ids:unsharedOwn().map(o=>o.id)});},
+  keepLocal(){for(const o of unsharedOwn())o.localOnly=true;commit();closeSheet();toast("De ligger kvar bara hos dig. Du kan dela dem senare från platsen.",4000);},
+  discardAll(b){armConfirm(b,"Tryck igen för att slänga",()=>{state.own=[];state.edits={};state.hidden=[];state.calib=[];state.shift=null;state.trails=null;commit();onCalibChanged();trailsChanged();onItemsChanged();closeSheet();toast("Ändringarna är slängda. Kartan ser ut som den sparade versionen.",4000);});},
   async shareGo(){const ids=sheet.data.ids,list=state.own.filter(o=>ids.includes(o.id));if(!list.length){openSheet("platser");return;}
     const nm=$("#cName").value.trim(),pw=$("#cPw")?$("#cPw").value:contribMe().pw;
     const out=await contribSave(list,nm,pw);if(out){if(out.length===1)openItem(out[0],true);else openSheet("platser");}},
@@ -1654,6 +1810,14 @@ const ACT={
   contribForget(){try{localStorage.removeItem(LS_CONTRIB);}catch(e){}refreshSheet();toast("Namn och lösenord är glömda på den här enheten.");},
   togBy(b){const f=state.filter,k=b.dataset.by;f.byOff=(f.byOff||[]).includes(k)?f.byOff.filter(x=>x!==k):(f.byOff||[]).concat(k);commit();rebuildPins();requestRender();refreshSheet();},
   drawLine(){startPen(sheet.data.id);},
+  trailNew(){startPen(null,"trail");},
+  openSegHere(){const p=sheet.data.seg;if(!p)return;const pk=segPick(p.x,p.y,3);if(pk)openSeg(pk);},
+  segRare(){const sg=segAt(sheet.data.x,sheet.data.y,3);if(sg)toggleRare(sg);},
+  segDel(b){const sg=segAt(sheet.data.x,sheet.data.y,3);if(sg)armConfirm(b,"Tryck igen för att ta bort",()=>delSegment(sg));},
+  segRoute(){const sg=segAt(sheet.data.x,sheet.data.y,3);if(!sg||!T)return;const r=addRoute(segTitle(sg),[flatToLL(sg.pts)]);toast("Biten är sparad som rutt ("+fmtDist(r.dist)+").",3500);},
+  omdRate(b){omdRate(b);},omdSend(b){omdSend(b);},omdDel(b){omdDel(b);},
+  omdWho(){sheet.data.askName=true;keepRefresh();const n=$("#cName");if(n){n.value="";n.focus();}},
+  admNameSave(){const v=$("#admName").value.trim();try{if(v)localStorage.setItem(LS_ADMIN_NAME,v);else localStorage.removeItem(LS_ADMIN_NAME);}catch(e){}avgCache=new Map();refreshSheet();toast("Du skriver nu som "+adminName()+".");},
   ghSave(){ghSave();},
   ghConnect(){ghConnect($("#ghRepo").value,$("#ghToken").value);},
   ghForget(b){armConfirm(b,"Tryck igen",()=>{try{localStorage.removeItem(LS_GH);}catch(e){}refreshSheet();toast("Nyckeln är borttagen från den här enheten.");});},
@@ -1754,20 +1918,32 @@ function matchLine(P){
   return out.length>1?out:null;
 }
 function ptsToFlat(P){const f=[];for(const p of P)f.push(+p[0].toFixed(1),+p[1].toFixed(1));return f;}
-function startPen(targetId){
+/* kind "line": a marked stretch that follows the trails. kind "trail" (admin): a new red trail, drawn freely */
+function startPen(targetId,kind){
   if(mode.startsWith("place")||mode==="movePin")cancelPlacing();
-  pen={strokes:[],raw:null,snap:true,hist:[],targetId:targetId||null};
-  mode="pen";sheet=null;sheetEl.hidden=true;selectItem(null);
-  document.body.classList.add("pen");$("#penBar").hidden=false;getNet();updatePenBar();requestRender();
-  let seen=false;try{seen=!!localStorage.getItem("sjusjokarta:pentip");localStorage.setItem("sjusjokarta:pentip","1");}catch(e){}
-  if(!seen)toast("Dra med ett finger längs spåret. Två fingrar flyttar och zoomar kartan.",5000);
+  kind=kind||"line";
+  pen={strokes:[],raw:null,snap:true,hist:[],targetId:targetId||null,kind};
+  mode="pen";sheet=null;sheetEl.hidden=true;selectItem(null);selSeg=null;
+  if(kind==="trail"&&!state.filter.trails){state.filter.trails=true;commit();}
+  document.body.classList.add("pen");$("#penBar").hidden=false;$("#penSnap").hidden=kind==="trail";getNet();updatePenBar();requestRender();
+  const tipKey="sjusjokarta:pentip:"+kind;let seen=false;try{seen=!!localStorage.getItem(tipKey);localStorage.setItem(tipKey,"1");}catch(e){}
+  if(!seen)toast(kind==="trail"?"Rita spåret med fingret eller Apple Pencil. Börja och sluta på ett rött spår.":"Dra med ett finger (eller Apple Pencil) längs spåret. Två fingrar flyttar och zoomar kartan.",6500);
 }
 function endPen(){pen=null;mode="browse";document.body.classList.remove("pen");$("#penBar").hidden=true;requestRender();}
+/* a new trail's ends land exactly on the network (or on another new trail), so they join in a junction */
+function snapTrailEnd(x,y){
+  const tol=Math.max(5,18/view.s);let best=null;
+  const N=getNet();
+  if(N){for(let n=0;n<N.nn;n++){if(!N.adj[n].length)continue;const d=Math.hypot(N.nx[n]-x,N.ny[n]-y);if(d<Math.min(tol,Math.max(3,10/view.s))&&(!best||d<best.d))best={x:N.nx[n],y:N.ny[n],d:d-2};}
+    const r=netSnap(N,x,y,tol);if(r&&(!best||r.d<best.d))best={x:r.x,y:r.y,d:r.d};}
+  for(const f of pen.strokes)for(let k=0;k+2<f.length;k+=2){const r=ptSegD(x,y,f[k],f[k+1],f[k+2],f[k+3]);if(r.d<tol&&(!best||r.d<best.d))best={x:r.x,y:r.y,d:r.d};}
+  return best?[+best.x.toFixed(2),+best.y.toFixed(2)]:null;
+}
 function penLen(){return pen?pen.strokes.reduce((a,f)=>a+polyLenFlat(f),0):0;}
 function updatePenBar(){
   if(!pen)return;const n=pen.strokes.length;
   $("#penDist").textContent=T?fmtDist(penLen()/T.ppm):"";
-  $("#penHint").textContent=n?(n===1?"1 linje":n+" linjer")+(pen.snap?" · följer spåren":" · som du ritar"):"Dra med fingret längs spåret.";
+  $("#penHint").textContent=pen.kind==="trail"?(n?(n===1?"1 nytt spår":n+" nya spår")+" · tryck Klar för att lägga till":"Rita det nya spåret. Börja och sluta på ett rött spår."):n?(n===1?"1 linje":n+" linjer")+(pen.snap?" · följer spåren":" · som du ritar"):"Dra med fingret längs spåret.";
   $("#penUndo").disabled=!pen.hist.length;$("#penDone").disabled=!n;$("#penSnap").setAttribute("aria-pressed",String(pen.snap));
 }
 function finishStroke(screenPts){
@@ -1775,6 +1951,14 @@ function finishStroke(screenPts){
   let Ls=0;for(let k=1;k<screenPts.length;k++)Ls+=Math.hypot(screenPts[k].x-screenPts[k-1].x,screenPts[k].y-screenPts[k-1].y);
   if(Ls<18)return;
   const P=screenPts.map(p=>toImg(p.x,p.y));
+  if(pen.kind==="trail"){
+    let M=simplifyPts(dedupPts(P),Math.max(0.4,1.6/view.s));
+    const a=snapTrailEnd(M[0][0],M[0][1]),b=snapTrailEnd(M[M.length-1][0],M[M.length-1][1]);
+    if(a)M[0]=a;if(b)M[M.length-1]=b;
+    pen.hist.push(JSON.stringify(pen.strokes));pen.strokes.push(ptsToFlat(M));
+    if(!a||!b)toast((!a&&!b?"Spåret är inte ihopkopplat med något annat spår.":"Ena änden är inte ihopkopplad med något spår.")+" Det går bra om det är ett återvändsspår.",3500);
+    updatePenBar();requestRender();return;
+  }
   let M=pen.snap?matchLine(P):null;
   if(pen.snap&&!M)toast("Hittade inget spår där, så linjen blir som du ritade den.",3000);
   if(!M)M=simplifyPts(P,1.2/view.s*2);
@@ -1792,7 +1976,10 @@ function midAnchor(lines){const f=lines[0];const L=polyLenFlat(f);let acc=0;
   for(let k=2;k<f.length;k+=2){const d=Math.hypot(f[k]-f[k-2],f[k+1]-f[k-1]);if(acc+d>=L/2){const t=d?(L/2-acc)/d:0;return [+(f[k-2]+t*(f[k]-f[k-2])).toFixed(1),+(f[k-1]+t*(f[k+1]-f[k-1])).toFixed(1)];}acc+=d;}
   return [f[0],f[1]];}
 function penDone(){
-  if(!pen||!pen.strokes.length)return;const lines=pen.strokes,target=pen.targetId;endPen();
+  if(!pen||!pen.strokes.length)return;const lines=pen.strokes,target=pen.targetId,kind=pen.kind;endPen();
+  if(kind==="trail"){const L=lines.reduce((a,f)=>a+polyLenFlat(f),0);
+    editTrails(t=>{for(const f of lines)t.add.push(f.map(v=>Math.round(v*4)/4));},(lines.length>1?lines.length+" nya spår":"Nytt spår")+(T?" ("+fmtDist(L/T.ppm)+")":"")+" är tillagt.");
+    return;}
   if(target){const it=itemById(target);if(!it)return;
     const prev=JSON.stringify(it.lines||[]);
     if(it.builtin){state.edits[target]=Object.assign({},state.edits[target]||{},{lines});}else{const o=state.own.find(p=>p.id===target);if(o)o.lines=lines;}
@@ -1801,17 +1988,17 @@ function penDone(){
       const base=DATA.items.find(i=>i.id===target);if(base&&JSON.stringify(base.lines||[])!==prev)e.lines=old;if(Object.keys(e).length)state.edits[target]=e;else delete state.edits[target];}
       else{const o=state.own.find(p=>p.id===target);if(o)o.lines=old;}commit();onItemsChanged();}});
     return;}
-  const a=midAnchor(lines);setTab("platser",false);openSheet("pinEdit",{x:a[0],y:a[1],lines,cat:"namn"});
+  const a=midAnchor(lines);setTab("platser",false);openSheet("pinEdit",{x:a[0],y:a[1],lines,cat:isAdmin()?"namn":"koll"});
 }
 $("#penSnap").addEventListener("click",()=>{if(!pen)return;pen.snap=!pen.snap;updatePenBar();toast(pen.snap?"Linjerna läggs på spåren.":"Linjerna blir som du ritar dem.",2200);});
 $("#penUndo").addEventListener("click",()=>{if(!pen||!pen.hist.length)return;pen.strokes=JSON.parse(pen.hist.pop());updatePenBar();requestRender();});
-$("#penCancel").addEventListener("click",e=>{if(!pen)return;const t=pen.targetId;if(pen.strokes.length)armConfirm(e.currentTarget,"Släng?",()=>{endPen();if(t)openItem(t,true);else setTab("platser");});else{endPen();if(t)openItem(t,true);else setTab("platser");}});
+$("#penCancel").addEventListener("click",e=>{if(!pen)return;const t=pen.targetId,tr=pen.kind==="trail";const back=()=>{endPen();if(t)openItem(t,true);else if(!tr)setTab("platser");};if(pen.strokes.length)armConfirm(e.currentTarget,"Släng?",back);else back();});
 $("#penDone").addEventListener("click",penDone);
 function penSvg(){
-  if(!pen)return "";let s="";
+  if(!pen)return "";let s="";const col=pen.kind==="trail"?"#E8261C":"#3A2FD0";
   for(const f of pen.strokes){let d="";for(let k=0;k<f.length;k+=2){const q=toScreen(f[k],f[k+1]);d+=(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}
-    s+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="'+d+'" fill="none" stroke="#1F3BE0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';}
-  if(pen.raw&&pen.raw.length>1)s+='<path d="'+pen.raw.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join("")+'" fill="none" stroke="#1F3BE0" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/>';
+    s+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';}
+  if(pen.raw&&pen.raw.length>1)s+='<path d="'+pen.raw.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join("")+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/>';
   return s;
 }
 
@@ -1855,7 +2042,7 @@ async function ghConnect(repo,token){
   try{const r=await fetch("https://api.github.com/repos/"+repo,{headers:ghHeaders(token),cache:"no-store"});
     if(!r.ok){toast(r.status===404?"Hittar inte repot "+repo+", eller så får nyckeln inte se det.":ghErr(r.status),5000);return;}
     const j=await r.json();if(!(j.permissions&&j.permissions.push)){toast("Nyckeln kan läsa men inte skriva. Ge den Contents: Read and write.",5000);return;}
-    localStorage.setItem(LS_GH,JSON.stringify({repo,token,branch:j.default_branch||"main"}));refreshSheet();toast("Klart! Nu kan du spara direkt för alla.",3500);loadContrib();
+    localStorage.setItem(LS_GH,JSON.stringify({repo,token,branch:j.default_branch||"main"}));refreshSheet();toast("Klart! Nu kan du spara direkt för alla.",3500);loadContrib();loadOmd();
   }catch(e){toast("Ingen kontakt med GitHub. Kolla nätet och försök igen.",4000);}
 }
 async function ghRead(c){
@@ -1863,7 +2050,7 @@ async function ghRead(c){
   if(r.status===404)return {sha:null,data:null};if(!r.ok)throw {status:r.status};
   const j=await r.json();let d=null;try{d=parseData(JSON.parse(b64dec(j.content)));}catch(e){}return {sha:j.sha,data:d};
 }
-function pendingCount(){return state.own.length+Object.keys(state.edits).length+state.hidden.length+(state.calib.length>=2?1:0)+(state.shift?1:0);}
+function pendingCount(){return state.own.length+Object.keys(state.edits).length+state.hidden.length+(state.calib.length>=2?1:0)+(state.shift?1:0)+(state.trails?1:0);}
 let ghBusy=false;
 async function ghSave(attempt){
   const c=ghConf();if(!c){openSheet("publish");return;}if(ghBusy&&!attempt)return;ghBusy=true;
@@ -1871,14 +2058,14 @@ async function ghSave(attempt){
   try{
     const cur=await ghRead(c);
     /* someone else may have saved since this page loaded: put your changes on top of the latest version */
-    if(cur.data&&JSON.stringify(cur.data)!==JSON.stringify(DATA)){DATA=cur.data;normalize();computeCalib();rebuildItems();}
+    if(cur.data&&JSON.stringify(cur.data)!==JSON.stringify(DATA)){DATA=cur.data;normalize();computeCalib();rebuildItems();trailsChanged();}
     const body=publishData(),text=JSON.stringify(body);
     const r=await fetch("https://api.github.com/repos/"+c.repo+"/contents/platser.json",{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders(c.token)),
       body:JSON.stringify({message:"Uppdatera platser från kartan",content:b64enc(text),sha:cur.sha||undefined,branch:c.branch||"main"})});
     if((r.status===409||r.status===422)&&!attempt){ghBusy=false;return ghSave(1);}
     if(!r.ok)throw {status:r.status};
-    DATA=parseData(JSON.parse(text));normalize();computeCalib();kvRelayout();onItemsChanged();buildTracks();
-    toast("Sparat för alla! Det syns på sidan om ungefär en minut.",4500);
+    DATA=parseData(JSON.parse(text));normalize();computeCalib();kvRelayout();onItemsChanged();buildTracks();trailsChanged();
+    toast("Sparat för alla! Det syns på sidan om ungefär en minut.",4500);updateUnsaved();if(sheet&&sheet.name==="unsaved")closeSheet();
   }catch(e){toast(e&&e.status?ghErr(e.status):"Ingen kontakt med GitHub. Kolla nätet och försök igen.",5000);}
   ghBusy=false;
 }
@@ -1915,7 +2102,7 @@ async function loadContrib(){
     if(c){const f=await ghGetFile(c,"bidrag.json");CONTRIB=f.text?JSON.parse(f.text):null;}
     else if(location.protocol!=="file:"){const r=await fetch("bidrag.json",{cache:"no-cache"});CONTRIB=r.ok?await r.json():null;}
   }catch(e){}
-  refreshSheet();
+  refreshSheet();updateUnsaved();
 }
 /* admin: turn on / change password / turn off */
 async function contribEnable(pw){
@@ -1946,7 +2133,7 @@ async function contribSave(items,name,pw){
     const f=document.getElementById("cPw");if(f){f.value="";f.focus();}else if(sheet){sheet.data.forcePw=true;const keep={};for(const id of ["pinName","pinNote","cName"]){const el=document.getElementById(id);if(el)keep[id]=el.value;}refreshSheet();for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}}
     return false;}
   const c={repo:key.r,token:key.t,branch:key.b};const today=new Date().toISOString().slice(0,10);
-  const add=items.map(it=>{const o={id:it.id&&it.id.startsWith("u")?it.id:uid(),cat:it.cat,name:it.name,x:it.x,y:it.y,by:name,added:today};if(it.note)o.note=it.note;return o;});
+  const add=items.map(it=>{const o={id:it.id&&it.id.startsWith("u")?it.id:uid(),cat:it.cat,name:it.name,x:it.x,y:it.y,by:name,added:today};if(it.note)o.note=it.note;if(it.lines&&it.lines.length)o.lines=it.lines;return o;});
   try{
     for(let attempt=0;;attempt++){
       const cur=await ghGetFile(c,"platser.json");const d=cur.text?parseData(JSON.parse(cur.text)):null;if(!d)throw {status:500};
@@ -1963,9 +2150,317 @@ async function contribSave(items,name,pw){
 }
 const byLabel=it=>it.by||"Gustavs karta";
 
+/* ---------- unsaved changes: a red bar at the top until they are saved for everyone (or you choose not to) ---------- */
+function unsharedOwn(){return state.own.filter(o=>!o.localOnly);}
+function unsavedCount(){if(isAdmin())return pendingCount();if(contribOn())return unsharedOwn().length;return 0;}
+let lastUnsaved=0;
+function updateUnsaved(){
+  const el=document.getElementById("unsaved");if(!el)return;const n=unsavedCount();
+  el.hidden=!n;document.body.classList.toggle("has-unsaved",!!n);
+  if(n){$("#unsavedTxt").innerHTML=(n===1?"1 osparad ändring":n+" osparade ändringar")+"<small>Syns bara för dig än</small>";
+    if(n>lastUnsaved){el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse");}}
+  lastUnsaved=n;
+}
+$("#unsavedBtn").addEventListener("click",()=>{if(isAdmin())ghSave();else{const ids=unsharedOwn().map(o=>o.id);if(ids.length)openSheet("share",{ids});}});
+$("#unsavedTxt").addEventListener("click",()=>openSheet("unsaved"));
+
+/* ---------- the trail network ----------
+   Gustavs red trails (trailnet) + trails the admin has drawn − bits the admin has removed.
+   The network is split into bits between junctions ("segments"), like the signposts out in the tracks.
+   Admin edits live in platser.json as trails:{add:[flat lines],del:[[x,y]],rare:[[x,y]]}; del and rare
+   point at a segment by a point on it, so they survive when new trails split the network. */
+let NET=null,RAWNET=null,netVer=0,selSeg=null;
+const LINK_MAX=6;               /* junction-to-junction links shorter than this (≈ 60 m) are part of one crossing */
+function trailsEmpty(){return {add:[],del:[],rare:[]};}
+function curTrails(){return state.trails||DATA.trails||trailsEmpty();}
+function trailsChanged(){NET=null;netVer++;buildTrails();omdIndexDirty=true;requestRender();updateUnsaved();}
+function getNet(){
+  if(NET)return NET;
+  if(!RAWNET){const el=document.getElementById("trailnet");if(!el)return null;try{RAWNET=JSON.parse(el.textContent);}catch(e){return null;}}
+  try{NET=buildNet(RAWNET,curTrails());}catch(e){console.error(e);NET=null;}
+  return NET;
+}
+function ptSegD(px,py,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;let t=L2>0?((px-x0)*dx+(py-y0)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const qx=x0+t*dx,qy=y0+t*dy;return {d:Math.hypot(px-qx,py-qy),t,x:qx,y:qy};}
+function flatBox(f){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<f.length;k+=2){if(f[k]<x0)x0=f[k];if(f[k]>x1)x1=f[k];if(f[k+1]<y0)y0=f[k+1];if(f[k+1]>y1)y1=f[k+1];}return [x0,y0,x1,y1];}
+function cumOf(f){const c=[0];for(let k=2;k<f.length;k+=2)c.push(c[c.length-1]+Math.hypot(f[k]-f[k-2],f[k+1]-f[k-1]));return c;}
+/* the part of a polyline between two distances along it */
+function slicePoly(f,cum,d0,d1){
+  const at=d=>{let i=1;while(i<cum.length-1&&cum[i]<d)i++;const L=cum[i]-cum[i-1],t=L>0?(d-cum[i-1])/L:0;return [i,f[2*i-2]+(f[2*i]-f[2*i-2])*t,f[2*i-1]+(f[2*i+1]-f[2*i-1])*t];};
+  const a=at(d0),b=at(d1),out=[a[1],a[2]];
+  for(let i=a[0];i<b[0];i++)out.push(f[2*i],f[2*i+1]);
+  out.push(b[1],b[2]);return out;
+}
+function buildNet(raw,tr){
+  /* decode Gustavs network */
+  const NX=[],NY=[];let ax=0,ay=0;
+  for(let i=0;i<raw.n.length/2;i++){ax+=raw.n[2*i];ay+=raw.n[2*i+1];NX.push(ax/2);NY.push(ay/2);}
+  let ED=raw.e.map(e=>{const a=e[0],b=e[1],pts=[NX[a],NY[a]];let px=NX[a]*2,py=NY[a]*2;
+    for(let k=2;k<e.length;k+=2){px+=e[k];py+=e[k+1];pts.push(px/2,py/2);}pts.push(NX[b],NY[b]);return {a,b,pts,box:flatBox(pts),add:false};});
+  /* a point on the network becomes a node: an existing node, a split of an existing edge, or a new loose end */
+  function insertPoint(x,y,tol){
+    let bn=-1,bd=Math.max(1,tol);for(let i=0;i<NX.length;i++){const d=Math.hypot(NX[i]-x,NY[i]-y);if(d<bd){bd=d;bn=i;}}
+    if(bn>=0)return bn;
+    let best=null;
+    for(let ei=0;ei<ED.length;ei++){const e=ED[ei],b=e.box;if(x<b[0]-tol||x>b[2]+tol||y<b[1]-tol||y>b[3]+tol)continue;
+      for(let k=0;k+2<e.pts.length;k+=2){const r=ptSegD(x,y,e.pts[k],e.pts[k+1],e.pts[k+2],e.pts[k+3]);if(r.d<=tol&&(!best||r.d<best.d))best={ei,k,x:r.x,y:r.y,d:r.d};}}
+    const n=NX.length;
+    if(!best){NX.push(x);NY.push(y);return n;}
+    NX.push(best.x);NY.push(best.y);
+    const e=ED[best.ei],p1=e.pts.slice(0,best.k+2).concat(best.x,best.y),p2=[best.x,best.y].concat(e.pts.slice(best.k+2));
+    ED[best.ei]={a:e.a,b:n,pts:p1,box:flatBox(p1),add:e.add};ED.push({a:n,b:e.b,pts:p2,box:flatBox(p2),add:e.add});
+    return n;
+  }
+  for(const f0 of tr.add||[]){
+    if(!Array.isArray(f0)||f0.length<4)continue;
+    const f=f0.slice(),cum=cumOf(f),L=cum[cum.length-1];if(L<1)continue;
+    const cuts=[{d:0,x:f[0],y:f[1],tol:1.2},{d:L,x:f[f.length-2],y:f[f.length-1],tol:1.2}];
+    /* where the new trail crosses an existing one, they meet in a junction */
+    const fb=flatBox(f);
+    for(const e of ED){const b=e.box;if(b[0]>fb[2]||b[2]<fb[0]||b[1]>fb[3]||b[3]<fb[1])continue;
+      for(let i=0;i+2<f.length;i+=2){const x1=f[i],y1=f[i+1],x2=f[i+2],y2=f[i+3];
+        for(let k=0;k+2<e.pts.length;k+=2){const x3=e.pts[k],y3=e.pts[k+1],x4=e.pts[k+2],y4=e.pts[k+3];
+          const den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(den)<1e-9)continue;
+          const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den,u=-((x1-x2)*(y1-y3)-(y1-y2)*(x1-x3))/den;
+          if(t<0||t>1||u<0||u>1)continue;
+          const d=cum[i/2]+t*(cum[i/2+1]-cum[i/2]);if(d<2||d>L-2)continue;
+          cuts.push({d,x:x1+t*(x2-x1),y:y1+t*(y2-y1),tol:0.3});}}}
+    cuts.sort((a,b)=>a.d-b.d);
+    const kept=[];for(const c of cuts){if(kept.length&&c.d-kept[kept.length-1].d<1.5){if(c.d===L)kept[kept.length-1]=c;continue;}kept.push(c);}
+    const nodes=kept.map(c=>insertPoint(c.x,c.y,c.tol));
+    for(let i=0;i+1<kept.length;i++){
+      const a=nodes[i],b=nodes[i+1],pts=slicePoly(f,cum,kept[i].d,kept[i+1].d);
+      pts[0]=NX[a];pts[1]=NY[a];pts[pts.length-2]=NX[b];pts[pts.length-1]=NY[b];
+      if(a===b&&polyLenFlat(pts)<3)continue;
+      ED.push({a,b,pts,box:flatBox(pts),add:true});
+    }
+  }
+  /* split into segments, drop the removed ones, split again so neighbours join up */
+  let alive=ED.map(()=>true);
+  let S=makeSegments(NX,NY,ED,alive);
+  const delA=tr.del||[];
+  if(delA.length){
+    for(const p of delA){const s=segNearIn(S,p[0],p[1],3);if(s)for(const [ei] of s.edges)alive[ei]=false;}
+    S=makeSegments(NX,NY,ED,alive);
+  }
+  for(const p of tr.rare||[]){const s=segNearIn(S,p[0],p[1],3);if(s)s.rare=true;}
+  /* the routing network: same shape as before, only edges that are still there */
+  const nn=NX.length,nx=Float64Array.from(NX),ny=Float64Array.from(NY),E=[],adj=Array.from({length:nn},()=>[]),CELL=40,grid=new Map(),map=new Map();
+  ED.forEach((e,i)=>{if(!alive[i])return;const ei=E.length;map.set(i,ei);
+    const cum=cumOf(e.pts),len=cum[cum.length-1];
+    E.push({a:e.a,b:e.b,pts:e.pts,cum,len,fac:1,seg:-1,add:e.add});adj[e.a].push(ei);if(e.b!==e.a)adj[e.b].push(ei);
+    const pts=e.pts;
+    for(let k=0;k+2<pts.length;k+=2){
+      const x0=Math.floor(Math.min(pts[k],pts[k+2])/CELL),x1=Math.floor(Math.max(pts[k],pts[k+2])/CELL),y0=Math.floor(Math.min(pts[k+1],pts[k+3])/CELL),y1=Math.floor(Math.max(pts[k+1],pts[k+3])/CELL);
+      for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const key=gx*10000+gy;let c=grid.get(key);if(!c)grid.set(key,c=[]);c.push(ei,k>>1);}
+    }});
+  S.forEach((s,si)=>{s.id=si;s.edges=s.edges.map(([ei,fw])=>[map.get(ei),fw]);for(const [ei] of s.edges)E[ei].seg=si;});
+  return {nn,nx,ny,E,adj,CELL,grid,S,ver:netVer};
+}
+function makeSegments(NX,NY,ED,alive){
+  const nn=NX.length,deg=new Int32Array(nn),inc=Array.from({length:nn},()=>[]),len=ED.map(e=>polyLenFlat(e.pts));
+  ED.forEach((e,i)=>{if(!alive[i])return;deg[e.a]++;deg[e.b]++;inc[e.a].push(i);if(e.b!==e.a)inc[e.b].push(i);});
+  /* short links between two junctions belong to the crossing, not to a segment */
+  const link=ED.map((e,i)=>alive[i]&&e.a!==e.b&&len[i]<LINK_MAX&&deg[e.a]>=3&&deg[e.b]>=3);
+  const par=Int32Array.from({length:nn},(_,i)=>i);const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  ED.forEach((e,i)=>{if(link[i])par[find(e.a)]=find(e.b);});
+  const csize=new Map();for(let i=0;i<nn;i++){const r=find(i);csize.set(r,(csize.get(r)||0)+1);}
+  const junc=i=>deg[i]!==2||csize.get(find(i))>1;
+  const used=new Uint8Array(ED.length),S=[];
+  const walk=(start,ei)=>{
+    const edges=[];let cur=start,e=ei;
+    for(;;){used[e]=1;const E=ED[e],fw=E.a===cur;edges.push([e,fw]);cur=fw?E.b:E.a;
+      if(junc(cur))break;const nxt=inc[cur].find(j=>j!==e&&!used[j]&&!link[j]);if(nxt==null)break;e=nxt;}
+    const pts=[];for(const [j,fw] of edges){const p=ED[j].pts;if(fw){for(let k=pts.length?2:0;k<p.length;k+=2)pts.push(p[k],p[k+1]);}else{for(let k=p.length-(pts.length?4:2);k>=0;k-=2)pts.push(p[k],p[k+1]);}}
+    S.push({edges,a:start,b:cur,pts,len:polyLenFlat(pts),rare:false,box:flatBox(pts)});
+  };
+  for(let n=0;n<nn;n++){if(!junc(n))continue;for(const ei of inc[n])if(!used[ei]&&!link[ei])walk(n,ei);}
+  ED.forEach((e,i)=>{if(alive[i]&&!used[i]&&!link[i])walk(e.a,i);}); /* loops without any junction */
+  return S;
+}
+function segNearIn(S,x,y,maxd){
+  let best=null,bd=maxd;
+  for(const s of S){const b=s.box;if(x<b[0]-maxd||x>b[2]+maxd||y<b[1]-maxd||y>b[3]+maxd)continue;
+    const p=s.pts;for(let k=0;k+2<p.length;k+=2){const r=ptSegD(x,y,p[k],p[k+1],p[k+2],p[k+3]);if(r.d<=bd){bd=r.d;best=s;}}}
+  return best;
+}
+/* the segment under a point (map units), via the grid; links inside crossings are skipped */
+function segAt(x,y,maxd){
+  const N=getNet();if(!N)return null;const s=netSnap(N,x,y,maxd,e=>e.seg>=0);return s?N.S[N.E[s.e].seg]:null;
+}
+function segPick(x,y,maxd){const N=getNet();if(!N)return null;const r=netSnap(N,x,y,maxd,e=>e.seg>=0);return r?{s:N.S[N.E[r.e].seg],x:+r.x.toFixed(2),y:+r.y.toFixed(2)}:null;}
+function segMid(s){const p=s.pts,L=s.len;let acc=0;for(let k=2;k<p.length;k+=2){const d=Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]);if(acc+d>=L/2){const t=d?(L/2-acc)/d:0;return [p[k-2]+t*(p[k]-p[k-2]),p[k-1]+t*(p[k+1]-p[k-1]),Math.atan2(p[k+1]-p[k-1],p[k]-p[k-2])];}acc+=d;}return [p[0],p[1],0];}
+const r05=v=>Math.round(v*2)/2;
+function segKeyPt(s){const m=segMid(s);return [r05(m[0]),r05(m[1])];}
+function segMeters(s){return T?s.len/T.ppm:s.len*10.6;}
+/* what to call the ends of a segment: a named place close to the junction, else "korsning" or "spårslut" */
+function nodeName(N,n){
+  const x=N.nx[n],y=N.ny[n];let best=null,bd=14;
+  for(const it of ITEMS){if(!isShown(it)||it._lines.length||catOf(it).lineOnly)continue;if(!["namn","ort","hytta","koll","varning","parkering","fika"].includes(it.cat))continue;
+    const d=Math.hypot(it.x-x,it.y-y)-(it.cat==="namn"?3:0);if(d<bd){bd=d;best=it;}}
+  return best?best.name:null;
+}
+function segTitle(s){const N=getNet();const a=nodeName(N,s.a),b=nodeName(N,s.b),ea=N.adj[s.a].length<=1,eb=N.adj[s.b].length<=1;
+  if(a&&b&&a!==b)return a+" → "+b;if(a||b){const n=a||b,other=a?eb:ea;return n+" → "+(other?"spårslut":"nästa korsning");}
+  if(ea||eb)return "Återvändsspår";return "Spårbit mellan två korsningar";}
+/* line items that run along a segment */
+function segStretches(s){
+  const out=[];const pts=[];const p=s.pts;const L=s.len;
+  for(const f of [0.25,0.5,0.75]){let acc=0,t=L*f;for(let k=2;k<p.length;k+=2){const d=Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]);if(acc+d>=t){const u=d?(t-acc)/d:0;pts.push([p[k-2]+u*(p[k]-p[k-2]),p[k-1]+u*(p[k+1]-p[k-1])]);break;}acc+=d;}}
+  for(const it of ITEMS){if(!it._lines.length||!isShown(it))continue;const b=itemBox(it);if(b[0]>s.box[2]+3||b[2]<s.box[0]-3||b[1]>s.box[3]+3||b[3]<s.box[1]-3)continue;
+    let hits=0;for(const q of pts){let ok=false;for(const f of it._lines){for(let k=0;k+2<f.length&&!ok;k+=2)if(ptSegD(q[0],q[1],f[k],f[k+1],f[k+2],f[k+3]).d<2.5)ok=true;if(ok)break;}if(ok)hits++;}
+    if(hits>=2)out.push(it);}
+  return out;
+}
+
+/* ---------- admin: add, remove and mark trails ---------- */
+function editTrails(fn,msg){
+  const prev=state.trails?JSON.parse(JSON.stringify(state.trails)):null;
+  const t=JSON.parse(JSON.stringify(curTrails()));fn(t);state.trails=t;
+  if(JSON.stringify(t)===JSON.stringify(DATA.trails||trailsEmpty()))state.trails=null;
+  commit();trailsChanged();refreshSheet();
+  if(msg)toast(msg,6000,{label:"Ångra",fn:()=>{state.trails=prev;commit();trailsChanged();if(sheet&&sheet.name==="seg")closeSheet();}});
+}
+function delSegment(s){const k=segKeyPt(s);selSeg=null;closeSheet();editTrails(t=>{t.del.push(k);t.rare=t.rare.filter(p=>!onSeg(s,p));},"Spårbiten är borttagen. Tryck Spara för alla när du är klar.");}
+function onSeg(s,p){const q=s.pts;for(let k=0;k+2<q.length;k+=2)if(ptSegD(p[0],p[1],q[k],q[k+1],q[k+2],q[k+3]).d<=3)return true;return false;}
+function toggleRare(s){
+  if(s.rare)editTrails(t=>{t.rare=t.rare.filter(p=>!onSeg(s,p));},null);
+  else editTrails(t=>{t.rare.push(segKeyPt(s));},null);
+  toast(s.rare?"Visas som vanligt spår igen.":"Markerad som ”spåras sällan” (streckad).",3500);
+}
+
+/* ---------- ratings and comments, saved for everyone in omdomen.json ----------
+   {v:1, r:[{t,by,s,d}], c:[{id,t,by,text,d}]}   t = place id, or "s:x,y" for a bit of trail (a point on it)
+   Anyone with the password (or the admin) can rate 1–5 and comment. Only the admin removes comments. */
+const LS_OMD="sjusjokartan:omdomen-pending",LS_ADMIN_NAME="sjusjokartan:admin-name";
+let OMD={v:1,r:[],c:[]},omdVer=0,omdIndexDirty=true,omdLoaded=false;
+function parseOmd(d){if(!d||typeof d!=="object")return null;
+  return {v:1,r:Array.isArray(d.r)?d.r.filter(x=>x&&typeof x.t==="string"&&x.by&&x.s>=1&&x.s<=5):[],c:Array.isArray(d.c)?d.c.filter(x=>x&&x.id&&typeof x.t==="string"&&x.text):[]};}
+function adminName(){try{return localStorage.getItem(LS_ADMIN_NAME)||"Gustav";}catch(e){return "Gustav";}}
+function myName(){return isAdmin()?adminName():(contribMe().name||"");}
+const sameName=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
+/* ops waiting to show up in the published file (GitHub Pages lags a minute or so) */
+function omdPending(){try{const a=JSON.parse(localStorage.getItem(LS_OMD))||[];const now=Date.now();return a.filter(o=>now-o.ts<30*60000);}catch(e){return [];}}
+function omdRemember(op){try{const a=omdPending();a.push(Object.assign({ts:Date.now()},op));localStorage.setItem(LS_OMD,JSON.stringify(a.slice(-40)));}catch(e){}}
+function omdApplyOp(d,op){
+  if(op.type==="rate"){d.r=d.r.filter(r=>!(r.t===op.t&&sameName(r.by,op.by)));if(op.s>=1)d.r.push({t:op.t,by:op.by,s:op.s,d:op.d});}
+  else if(op.type==="cmt"){if(!d.c.some(c=>c.id===op.id))d.c.push({id:op.id,t:op.t,by:op.by,text:op.text,d:op.d});}
+  else if(op.type==="del"){d.c=d.c.filter(c=>c.id!==op.id);}
+  return d;
+}
+function setOmd(d){OMD=d;omdVer++;omdIndexDirty=true;omdLoaded=true;onOmdChanged();}
+function onOmdChanged(){avgCache=new Map();for(const [,n] of poiNodes)n._key="";rebuildPins();keepRefresh();requestRender();}
+async function loadOmd(){
+  let d=null;
+  try{const c=ghConf();
+    if(c){const f=await ghGetFile(c,"omdomen.json");d=f.text?parseOmd(JSON.parse(f.text)):null;}
+    else if(location.protocol!=="file:"){const r=await fetch("omdomen.json",{cache:"no-cache"});if(r.ok)d=parseOmd(await r.json());}
+  }catch(e){}
+  d=d||{v:1,r:[],c:[]};
+  for(const op of omdPending())omdApplyOp(d,op);
+  setOmd(d);
+}
+/* ---- reading ---- */
+let segTargetCache=null;
+/* all keys in omdomen.json that point at this segment (several, if bits have been joined) */
+function segTargets(s){
+  const N=getNet();if(!N)return [];
+  if(omdIndexDirty||!segTargetCache||segTargetCache.ver!==N.ver){
+    const m=new Map();const keys=new Set();for(const r of OMD.r)if(r.t.startsWith("s:"))keys.add(r.t);for(const c of OMD.c)if(c.t.startsWith("s:"))keys.add(c.t);
+    for(const k of keys){const p=k.slice(2).split(",").map(Number);const sg=segAt(p[0],p[1],3);if(!sg)continue;if(!m.has(sg.id))m.set(sg.id,[]);m.get(sg.id).push(k);}
+    segTargetCache={ver:N.ver,m};omdIndexDirty=false;
+  }
+  return segTargetCache.m.get(s.id)||[];
+}
+function segKey(s){const t=segTargets(s);if(t.length)return t[0];const p=segKeyPt(s);return "s:"+p[0]+","+p[1];}
+function targetsOf(t){if(t&&typeof t==="object")return segTargets(t);return [t];}
+/* Gustavs stars from the old map count as his rating, until he rates the place himself */
+function ratingsFor(t){
+  const ts=targetsOf(t);const out=OMD.r.filter(r=>ts.includes(r.t));
+  if(typeof t==="string"){const it=itemById(t);if(it&&it.stars>0&&!out.some(r=>sameName(r.by,"Gustav")))out.push({t,by:"Gustav",s:it.stars>=2?5:4,legacy:true});}
+  /* one per person: the newest wins when bits have been joined */
+  const by=new Map();for(const r of out){const k=String(r.by).trim().toLowerCase();if(!by.has(k)||(r.d||"")>(by.get(k).d||""))by.set(k,r);}
+  return [...by.values()];
+}
+function commentsFor(t){const ts=targetsOf(t);return OMD.c.filter(c=>ts.includes(c.t)).sort((a,b)=>(a.d||"").localeCompare(b.d||""));}
+let avgCache=new Map();
+function avgRating(id){if(avgCache.has(id))return avgCache.get(id);const r=ratingsFor(id);const v=r.length?r.reduce((a,x)=>a+x.s,0)/r.length:0;avgCache.set(id,v);return v;}
+function myRating(t){const me=myName();if(!me)return 0;const r=ratingsFor(t).find(x=>sameName(x.by,me)&&!x.legacy);return r?r.s:0;}
+const fmtAvg=v=>nf(Math.round(v*10)/10,Number.isInteger(Math.round(v*10)/10)?0:1);
+function starsRow(v,size){let s="";for(let i=1;i<=5;i++)s+=v>=i-0.25?"★":v>=i-0.75?"⯪":"☆";return '<span class="srow"'+(size?' style="font-size:'+size+'px"':"")+'>'+s.replace(/⯪/g,'<span class="half">★</span>')+'</span>';}
+function ratingSummary(t){const r=ratingsFor(t);if(!r.length)return '<span class="hint small">Inga betyg än</span>';const v=r.reduce((a,x)=>a+x.s,0)/r.length;
+  return starsRow(v)+' <b class="avg">'+fmtAvg(v)+'</b> <span class="hint small">('+r.length+(r.length===1?" betyg":" betyg")+')</span>';}
+function fmtDay(d){try{return new Date(d).toLocaleDateString("sv-SE",{day:"numeric",month:"short"});}catch(e){return d||"";}}
+/* the block under a place or a bit of trail: who rated, comments, and your own rating */
+function omdHtml(t,data){
+  const key=typeof t==="string"?t:segKey(t);
+  const r=ratingsFor(t),cm=commentsFor(t),admin=isAdmin();
+  let h='<div class="omd">';
+  if(r.length)h+='<p class="hint small raters">'+r.map(x=>esc(x.by)+" "+x.s+"★").join(" · ")+'</p>';
+  const cmts='<h3>Kommentarer'+(cm.length?" ("+cm.length+")":"")+'</h3>'+(cm.length?'<ul class="cmts">'+cm.map(c=>'<li><b>'+esc(c.by)+'</b> <span class="hint small">· '+esc(fmtDay(c.d))+'</span>'+(admin?'<button class="lnk danger" data-act="omdDel" data-id="'+esc(c.id)+'">Ta bort</button>':"")+'<div>'+esc(c.text).replace(/\n/g,"<br>")+'</div></li>').join("")+'</ul>':'<p class="hint small">Inga kommentarer än.</p>');
+  const can=admin||contribOn();
+  if(!can)return h+cmts+'</div>';
+  const saved=myRating(t),mine=data.rate!=null?data.rate:saved;
+  h+='<div class="rateme"><span>'+(mine?"Ditt betyg":"Sätt betyg")+'</span><span class="rbtns" role="group" aria-label="Betyg 1 till 5">';
+  for(let i=1;i<=5;i++)h+='<button class="rs'+(i<=mine?" on":"")+'" data-act="omdRate" data-s="'+i+'" data-key="'+esc(key)+'" data-cur="'+saved+'" aria-label="'+i+' av 5" aria-pressed="'+(i===mine)+'">★</button>';
+  h+='</span></div>';
+  h+=cmts;
+  h+='<label class="field"><span>Kommentar eller anekdot</span><textarea id="omdText" maxlength="1000" placeholder="Hur var det? Vad hände här?">'+esc(data.text||"")+'</textarea></label>';
+  const me=contribMe(),needName=!admin&&!me.name,needPw=!admin&&(!me.pw||data.forcePw);
+  if(needName||data.askName)h+='<label class="field"><span>Ditt namn</span><input id="cName" maxlength="40" autocomplete="name" placeholder="t.ex. Regina" value="'+esc(me.name||"")+'"></label>';
+  if(needPw)h+='<label class="field"><span>Lösenord till kartan</span><input id="cPw" type="password" autocomplete="current-password" placeholder="Fått av Gustav"></label>';
+  h+='<div class="btns"><button class="btn primary" data-act="omdSend" data-key="'+esc(key)+'">Skicka kommentar</button></div>';
+  if(!admin&&me.name&&!needName)h+='<p class="hint small">Du skriver som <b>'+esc(me.name)+'</b>. <button class="lnk" data-act="omdWho">Byt namn</button></p>';
+  if(admin)h+='<p class="hint small">Du skriver som <b>'+esc(adminName())+'</b> (ändras under Inställningar).</p>';
+  return h+'</div>';
+}
+/* ---- writing ---- */
+let omdBusy=false;
+async function omdWrite(op,name,pw){
+  if(omdBusy)return false;
+  let c;
+  if(isAdmin()){c=ghConf();name=adminName();}
+  else{
+    name=String(name||contribMe().name||"").trim();pw=String(pw||contribMe().pw||"");
+    if(!name){toast("Skriv ditt namn, så syns det vem som skrev.");return false;}
+    if(!pw){toast("Skriv lösenordet du har fått.");return false;}
+    let key;try{key=await openKey(pw,CONTRIB);}catch(e){setContribMe({pw:""});toast("Fel lösenord. Kolla med den som sköter kartan.",4500);if(sheet){sheet.data.forcePw=true;keepRefresh();}return false;}
+    c={repo:key.r,token:key.t,branch:key.b};setContribMe({name,pw});
+  }
+  op=Object.assign({by:name,d:new Date().toISOString().slice(0,10)},op);
+  omdBusy=true;toast("Sparar…",8000);
+  try{
+    for(let attempt=0;;attempt++){
+      const cur=await ghGetFile(c,"omdomen.json");const d=(cur.text?parseOmd(JSON.parse(cur.text)):null)||{v:1,r:[],c:[]};
+      omdApplyOp(d,op);
+      try{await ghPutFile(c,"omdomen.json",JSON.stringify(d),cur.sha,op.type==="rate"?"Betyg från "+name:op.type==="cmt"?"Kommentar från "+name:"Kommentar borttagen");
+        for(const p of omdPending())omdApplyOp(d,p);omdRemember(op);omdBusy=false;setOmd(d);return true;}
+      catch(e){if((e.status===409||e.status===422)&&attempt<3)continue;throw e;}
+    }
+  }catch(e){omdBusy=false;toast(e&&e.status===401?"Nyckeln bakom lösenordet har slutat fungera. Säg till den som sköter kartan.":e&&e.status?ghErr(e.status):"Ingen kontakt med GitHub. Kolla nätet och försök igen.",5500);return false;}
+}
+/* redraw the panel but keep what has been typed */
+function keepRefresh(){const keep={};for(const id of ["omdText","cName","pinName","pinNote"]){const el=document.getElementById(id);if(el)keep[id]=el.value;}refreshSheet();for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}}
+function omdFields(){return {name:($("#cName")||{}).value,pw:($("#cPw")||{}).value};}
+async function omdRate(b){
+  const s=+b.dataset.s,key=b.dataset.key,cur=+b.dataset.cur||0;
+  const v=s===cur?0:s;
+  if(!isAdmin()){const me=contribMe();if(!me.name&&!($("#cName")||{}).value){sheet.data.rate=v;keepRefresh();toast("Skriv ditt namn"+(me.pw?"":" och lösenordet")+" och tryck på stjärnan igen.",3500);const n=$("#cName");if(n)n.focus();return;}}
+  const f=omdFields();sheet.data.rate=v;keepRefresh();
+  const ok=await omdWrite({type:"rate",t:key,s:v},f.name,f.pw);
+  if(sheet){delete sheet.data.rate;keepRefresh();}
+  if(ok)toast(v?"Tack! Ditt betyg ("+v+" av 5) är sparat.":"Ditt betyg är borttaget.",3000);
+}
+async function omdSend(b){
+  const text=($("#omdText")||{}).value||"";if(!text.trim()){toast("Skriv något först.");const t=$("#omdText");if(t)t.focus();return;}
+  const f=omdFields();
+  const ok=await omdWrite({type:"cmt",id:uid(),t:b.dataset.key,text:text.trim().slice(0,1000)},f.name,f.pw);
+  if(ok){const t=$("#omdText");if(t)t.value="";if(sheet)sheet.data.text="";keepRefresh();const tt=$("#omdText");if(tt)tt.value="";toast("Kommentaren är sparad för alla.",3000);}
+}
+async function omdDel(b){if(!isAdmin())return;armConfirm(b,"Tryck igen",async()=>{const ok=await omdWrite({type:"del",id:b.dataset.id});if(ok)toast("Kommentaren är borttagen.");});}
+
 /* ---------- start ---------- */
 new ResizeObserver(()=>resize()).observe(mapEl);
-computeCalib();buildTrails();rebuildPins();buildTracks();updateBadge();
+computeCalib();buildTrails();rebuildPins();buildTracks();updateBadge();updateUnsaved();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const [,n] of poiNodes)n._w=0;layoutDirty=true;requestRender();}).catch(()=>{});
 /* a newer platser.json next to this file (on GitHub) wins over the copy built into the page */
 
@@ -1973,16 +2468,17 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const
   let d=null;
   try{const c=ghConf();if(c){const r=await ghRead(c);d=r.data;}}catch(e){}  /* with a key: read the very latest straight from GitHub */
   if(!d&&location.protocol!=="file:"){try{const r=await fetch("platser.json",{cache:"no-cache"});if(r.ok)d=parseData(await r.json());}catch(e){}}
-  loadContrib();
+  loadContrib();loadOmd();
   if(!d||JSON.stringify(d)===JSON.stringify(DATA))return;
-  DATA=d;normalize();computeCalib();kvRelayout();onItemsChanged();buildTracks();
+  const trCh=JSON.stringify(d.trails||null)!==JSON.stringify(DATA.trails||null);
+  DATA=d;normalize();computeCalib();kvRelayout();onItemsChanged();buildTracks();if(trCh)trailsChanged();
 })();
 const draft=!state.recording?loadDraft():null;
 if(draft){setTab("rutter",false);startPlan(draft);toast("Din påbörjade rutt är återställd.",3000);}
 else if(state.pendingRide&&!state.recording){setTab("spar",false);openSheet("rideDone");}
 else if(state.recording){const r=state.recording;if(!r.paused){const seg=r.segs[r.segs.length-1],lp=seg&&seg[seg.length-1];const endT=lp?lp[2]*1000:r.resumedAt;r.activeMs+=Math.max(0,endT-r.resumedAt);r.paused=true;saveLocal();}setTab("spar");toast("Din tur är pausad. Tryck Fortsätt turen för att köra vidare.",4500);}
 else{let seen=false;try{seen=!!localStorage.getItem(LS_INTRO);}catch(e){}if(!seen)openSheet("intro");}
-if(/[?&]test\b/.test(location.search))window.__karta={get state(){return state},get items(){return ITEMS},get T(){return T},get view(){return view},toPx:(a,b)=>toPx(a,b),toLL:(x,y)=>toLL(x,y),toScreen:(x,y)=>toScreen(x,y),openItem,get net(){return getNet()},get mode(){return mode},kvCount:()=>({lo:kvNodes.lo.size,hi:kvNodes.hi.size})};
+if(/[?&]test\b/.test(location.search))window.__karta={get state(){return state},get items(){return ITEMS},get T(){return T},get view(){return view},toPx:(a,b)=>toPx(a,b),toLL:(x,y)=>toLL(x,y),toScreen:(x,y)=>toScreen(x,y),openItem,get net(){return getNet()},get mode(){return mode},kvCount:()=>({lo:kvNodes.lo.size,hi:kvNodes.hi.size}),go:(x,y,sc)=>{view=viewAt(x,y,sc,0,W/2,H/2);clampView();layoutDirty=true;render();return toScreen(x,y);},segMid,segStretches,segTitle,get omd(){return OMD},get lineTexts(){return lineTexts},get sheet(){return sheet},avgRating};
 })();
 
 </script>
