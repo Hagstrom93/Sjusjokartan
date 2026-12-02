@@ -120,6 +120,9 @@ body.ride #statusBtn,body.planning #statusBtn,body.pen #statusBtn{display:none}
   box-shadow:0 2px 8px var(--shadow);display:grid;place-items:center;padding:0;position:relative}
 .ctrls button svg{width:22px;height:22px}
 .ctrls .gap{height:6px}
+/* the filter button stands out: it is worth using */
+.ctrls #layerBtn{background:#F2B705;color:#2B2100;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 3px 10px rgba(120,85,0,.45)}
+.ctrls #layerBtn svg{stroke-width:2.3}
 .ctrls .badge{position:absolute;right:-2px;top:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--signal);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 5px}
 #locBtn[data-state="on"]{color:var(--gps)}
 #locBtn[data-state="follow"]{background:var(--gps);color:#fff}
@@ -363,7 +366,6 @@ body.pen #unsaved,body.planning #unsaved,body.ride #unsaved{display:none}
     <div class="gap"></div>
     <button id="locBtn" data-state="off" aria-label="Visa min position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>
     <button id="northBtn" aria-label="Vrid kartan så att norr är uppåt" hidden><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 2.5 16.5 12h-9z" fill="var(--signal)"/><path d="M12 21.5 7.5 12h9z" fill="currentColor" opacity=".5"/></svg></button>
-    <button id="fitBtn" aria-label="Visa hela kartan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button id="layerBtn" aria-label="Filtrera vad som visas på kartan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" stroke-linecap="round"/></svg><span class="badge" hidden></span></button>
     <button id="setBtn" aria-label="Inställningar, kalibrering och om kartan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
@@ -594,17 +596,17 @@ function viewArea(){
   return [0,0,W,Math.max(H-sheetEl.offsetHeight,H*0.35)];
 }
 function centerOn(x,y,s){s=s||view.s;const a=viewArea();return viewAt(x,y,s,view.r,(a[0]+a[2])/2,(a[1]+a[3])/2);}
-function homeView(){/* start around the cabin, where most of the names are */
-  const h=itemById("h2");const s=Math.max(fitScale(),Math.min(1.2,Math.min(W,H)/520));
-  if(h)return viewAt(h.x+50,h.y-110,s,0,W/2,H/2);return viewAt(IMG_W/2,IMG_H/2,fitScale(),0,W/2,H/2);}
+/* the app always opens on Hagströms hytte, showing about 2 × 2 km */
+function homeView(){
+  const h=itemById("h2")||DATA.items.find(i=>i.cat==="hytta");const units=2000*(T?T.ppm:1/10.61);
+  const s=Math.max(minScale(),Math.min(MAX_S,Math.min(W,H)/units));
+  if(h)return viewAt(h.x,h.y,s,0,W/2,H/2);return viewAt(IMG_W/2,IMG_H/2,fitScale(),0,W/2,H/2);}
 function resize(){
   const r=mapEl.getBoundingClientRect(); const first=!W;
   let c0=null; if(!first)c0=imgAt(view,W/2,H/2);
   W=r.width;H=r.height;mapRect=r;if(!W||!H)return;
   if(first){
-    let v=null;try{v=JSON.parse(localStorage.getItem(LS_VIEW));}catch(e){}
-    if(v&&isFinite(v.cx)&&isFinite(v.s)){view=viewAt(v.cx,v.cy,v.s,isFinite(v.r)?v.r:0,W/2,H/2);}
-    else view=homeView();
+    view=homeView();
   } else view=viewAt(c0[0],c0[1],view.s,view.r,W/2,H/2);
   clampView();layoutDirty=true;render();
 }
@@ -1135,7 +1137,6 @@ $("#locBtn").addEventListener("click",()=>{
   updateLocBtn();
 });
 $("#searchBtn").addEventListener("click",()=>openSearch());
-$("#fitBtn").addEventListener("click",()=>{setFollow(false);const s=fitScale();animateTo(viewAt(IMG_W/2,IMG_H/2,s,0,W/2,H/2),350);});
 $("#setBtn").addEventListener("click",()=>setTab("kalib"));
 $("#layerBtn").addEventListener("click",()=>{if(sheet&&sheet.name==="filter"){closeSheet();return;}openSheet("filter");});
 const northBtn=$("#northBtn"),northNeedle=northBtn.querySelector("svg");
