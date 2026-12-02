@@ -302,6 +302,23 @@ body.planning nav.tabs,body.planning #scale{display:none!important}
 #nosleep{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.sheet,#toast{transition:none}}
 @media (max-width:420px){#title{font-size:13px;padding:7px 9px 5px}}
+/* quick search: type a few letters, tap a name */
+#search{position:absolute;left:10px;right:10px;top:10px;z-index:15;max-width:520px;margin:0 auto}
+#search[hidden]{display:none}
+#search .sbar{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:14px;box-shadow:0 4px 18px var(--shadow);padding:6px 6px 6px 12px}
+#search .sbar svg{width:20px;height:20px;flex:none;color:var(--muted)}
+#sq{flex:1;min-width:0;border:none;background:none;font-size:17px;padding:9px 2px;color:var(--ink);outline:none}
+#sq::-webkit-search-cancel-button{display:none}
+#sClose{flex:none;border:none;background:var(--surface2);color:var(--ink);border-radius:10px;font-weight:700;font-size:15px;padding:10px 12px;min-height:44px;cursor:pointer}
+#sres{list-style:none;margin:6px 0 0;padding:4px 0;background:var(--surface);border-radius:14px;box-shadow:0 4px 18px var(--shadow);max-height:min(60vh,460px);overflow:auto;-webkit-overflow-scrolling:touch}
+#sres:empty{display:none}
+#sres li{border-top:1px solid var(--line)}
+#sres li:first-child{border-top:none}
+#sres .row{padding:9px 12px}
+#sres .row[aria-selected="true"]{background:var(--surface2)}
+#sres mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+#sres .none{padding:12px 14px;color:var(--muted)}
+body.searching #title,body.searching #statusBtn,body.searching #unsaved{visibility:hidden}
 /* unsaved changes: impossible to miss */
 #unsaved{position:absolute;left:12px;right:70px;top:12px;z-index:11;margin:0 auto;max-width:460px;display:flex;align-items:center;gap:10px;
   background:var(--signal);color:#fff;border-radius:14px;padding:8px 8px 8px 12px;box-shadow:0 4px 16px rgba(120,20,10,.35);font-weight:700;font-size:15px;line-height:1.2}
@@ -330,12 +347,17 @@ body.pen #unsaved,body.planning #unsaved,body.ride #unsaved{display:none}
 
   <div id="title" aria-hidden="true">Sjusjoen <small>by</small> Hagström</div>
   <a id="statusBtn" href="https://sporet.no/" target="_blank" rel="noopener" aria-label="Öppna aktuell spårstatus på sporet.no">Spårstatus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <div id="search" hidden role="search">
+    <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="sq" type="search" placeholder="Sök namn, t.ex. Heståsmyra" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Sök namn på kartan" aria-controls="sres">
+      <button id="sClose" aria-label="Stäng sökningen">Stäng</button></div>
+    <ul id="sres" role="listbox"></ul>
+  </div>
   <div id="unsaved" role="status" hidden><button class="ut" id="unsavedTxt"></button><button class="ub" id="unsavedBtn">Spara för alla</button></div>
   <div id="attr">© <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a></div>
 
   <div class="ctrls">
-    <button id="zinBtn" aria-label="Zooma in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button id="zoutBtn" aria-label="Zooma ut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+    <button id="searchBtn" aria-label="Sök plats eller namn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <div class="gap"></div>
     <button id="locBtn" data-state="off" aria-label="Visa min position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>
     <button id="northBtn" aria-label="Vrid kartan så att norr är uppåt" hidden><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 2.5 16.5 12h-9z" fill="var(--signal)"/><path d="M12 21.5 7.5 12h9z" fill="currentColor" opacity=".5"/></svg></button>
@@ -950,7 +972,7 @@ function startInertia(){
   inertia=requestAnimationFrame(step);
 }
 mapEl.addEventListener("pointerdown",e=>{
-  if(e.target.closest(".ctrls,.sheet,#banner,.rbtn,#rideDash,#planBar,#penBar,#adjBar,#toast,#statusBtn,#attr,#unsaved"))return;
+  if(e.target.closest("#search,.ctrls,.sheet,#banner,.rbtn,#rideDash,#planBar,#penBar,#adjBar,#toast,#statusBtn,#attr,#unsaved"))return;
   if(ride&&ride.locked)return;
   if(ride)rideTouched();
   if(e.pointerType==="mouse"&&e.button!==0)return;
@@ -1010,6 +1032,7 @@ mapEl.addEventListener("wheel",e=>{if(e.target.closest(".sheet"))return;e.preven
   wheelBusy=performance.now()+220;const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(p.x,p.y,view.s*Math.exp(-dy*0.0016),false);setFollow(false);},{passive:false});
 mapEl.addEventListener("contextmenu",e=>{if(!e.target.closest(".sheet"))e.preventDefault();});
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
+  if(e.key==="/"&&mode==="browse"){e.preventDefault();openSearch();return;}
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z")){if(mode==="plan"){e.preventDefault();planUndo();}else if(mode==="pen"){e.preventDefault();$("#penUndo").click();}return;}
   if(mode==="plan"&&plan&&plan.sel!=null&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();deletePlanPoint(plan.sel);return;}
   if(e.key==="+"||e.key==="=")zoomAt(W/2,H/2,view.s*1.5,true);else if(e.key==="-")zoomAt(W/2,H/2,view.s/1.5,true);
@@ -1106,8 +1129,7 @@ $("#locBtn").addEventListener("click",()=>{
   else{follow=false;if(!state.recording)stopGps();}
   updateLocBtn();
 });
-$("#zinBtn").addEventListener("click",()=>zoomAt(W/2,H/2,view.s*1.6,true));
-$("#zoutBtn").addEventListener("click",()=>zoomAt(W/2,H/2,view.s/1.6,true));
+$("#searchBtn").addEventListener("click",()=>openSearch());
 $("#fitBtn").addEventListener("click",()=>{setFollow(false);const s=fitScale();animateTo(viewAt(IMG_W/2,IMG_H/2,s,0,W/2,H/2),350);});
 $("#setBtn").addEventListener("click",()=>setTab("kalib"));
 $("#layerBtn").addEventListener("click",()=>{if(sheet&&sheet.name==="filter"){closeSheet();return;}openSheet("filter");});
@@ -1574,6 +1596,48 @@ function placeRows(q){
     if(!it.builtin)sub+=" · bara hos dig";else if(it.by)sub+=" · av "+it.by;if(it.note)sub+=" · "+it.note;
     return '<li><button class="row" data-act="openPin" data-id="'+esc(it.id)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+esc(it.name||c.n)+(avgRating(it.id)?' <span class="stars">★'+fmtAvg(avgRating(it.id))+'</span>':"")+'</span><span class="t2">'+esc(sub)+"</span></span></button></li>";}).join("");
 }
+/* ---------- quick search on names: "h" lists everything starting with h, "he" narrows it down ---------- */
+let searchSel=0,searchList=[];
+function searchHits(q){
+  const n=norm(q).trim();if(!n)return [];
+  const out=[];
+  for(const it of ITEMS){const nm=norm(it.name||catOf(it).n);if(!nm)continue;
+    let rank=-1;
+    if(nm.startsWith(n))rank=0;
+    else if(nm.split(/[\s\-–(/]+/).some(w=>w.startsWith(n)))rank=1;
+    else if(n.length>=3&&nm.includes(n))rank=2;
+    if(rank>=0)out.push({it,rank,nm});}
+  out.sort((a,b)=>a.rank-b.rank||a.nm.localeCompare(b.nm,"sv"));
+  return out.slice(0,60);
+}
+function markHit(name,q){const n=norm(q).trim();if(!n)return esc(name);const nm=norm(name);let i=nm.startsWith(n)?0:-1;
+  if(i<0){const m=nm.search(new RegExp("(^|[\\s\\-–(/])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));if(m>=0)i=m+(m>0?1:0);}
+  if(i<0)i=nm.indexOf(n);
+  if(i<0||norm(name).length!==name.length)return esc(name);
+  return esc(name.slice(0,i))+"<mark>"+esc(name.slice(i,i+n.length))+"</mark>"+esc(name.slice(i+n.length));}
+function drawSearch(){
+  const q=$("#sq").value,ul=$("#sres");searchList=searchHits(q);searchSel=0;
+  if(!q.trim()){ul.innerHTML="";return;}
+  if(!searchList.length){ul.innerHTML='<li class="none">Inget namn börjar på “'+esc(q.trim())+'”.</li>';return;}
+  ul.innerHTML=searchList.map((h,i)=>{const it=h.it,c=catOf(it);let sub=catShort(c);if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));if(it.by)sub+=" · av "+it.by;
+    return '<li><button class="row" data-sid="'+esc(it.id)+'" role="option" aria-selected="'+(i===0)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+markHit(it.name||c.n,q)+'</span><span class="t2">'+esc(sub)+'</span></span></button></li>';}).join("");
+}
+function openSearch(){
+  if(mode!=="browse"){if(mode.startsWith("place")||mode==="movePin")cancelPlacing();else return;}
+  closeSheet();$("#search").hidden=false;document.body.classList.add("searching");const i=$("#sq");i.value="";drawSearch();i.focus();
+}
+function closeSearch(){$("#search").hidden=true;document.body.classList.remove("searching");$("#sq").blur();}
+function pickSearch(id){closeSearch();openItem(id);}
+$("#sq").addEventListener("input",drawSearch);
+$("#sq").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();closeSearch();return;}
+  const rows=[...document.querySelectorAll("#sres .row")];
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!rows.length)return;e.preventDefault();searchSel=(searchSel+(e.key==="ArrowDown"?1:rows.length-1))%rows.length;
+    rows.forEach((r,i)=>r.setAttribute("aria-selected",String(i===searchSel)));rows[searchSel].scrollIntoView({block:"nearest"});return;}
+  if(e.key==="Enter"){e.preventDefault();const h=searchList[searchSel];if(h)pickSearch(h.it.id);}
+});
+$("#sres").addEventListener("click",e=>{const b=e.target.closest("[data-sid]");if(b)pickSearch(b.dataset.sid);});
+$("#sClose").addEventListener("click",closeSearch);
 function filterCount(){const f=state.filter;return f.off.length+(f.stars?1:0)+((f.byOff||[]).length?1:0);}
 function updateBadge(){const n=filterCount(),b=$("#layerBtn .badge");b.hidden=!n;b.textContent=n;}
 const SHEETS={
