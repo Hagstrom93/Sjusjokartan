@@ -5,6 +5,7 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 **Öppna kartan:** https://DITT-ANVÄNDARNAMN.github.io/sjusjokartan/
 
 - **Tryck på en plats**, en triangel eller ett namn för att läsa mer. Håll fingret på kartan för att lägga till en egen plats.
+- **Sök** med förstoringsglaset uppe till höger: skriv några bokstäver i ett namn och tryck på träffen.
 - **Tryck på ett rött spår** för att se hur långt det är mellan korsningarna, och vad andra tycker om biten.
 - **Betyg och kommentarer** (1–5 ★) på platser, sträckor och spårbitar. Det kräver lösenordet från Gustav.
 - **Ny sträcka:** rita med fingret eller Apple Pencil längs ett spår. Linjen läggs automatiskt på spåret.
@@ -15,6 +16,8 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 **Admin** (den som har GitHub-nyckeln):
 - Ändra de röda spåren: tryck på en spårbit → *Ta bort biten*, *Spåras sällan* eller *Rita nytt spår*.
 - Ta bort kommentarer.
+- Välj symbol för varje kategori: Inställningar → Admin → *Symboler på kartan*.
+- På datorn ritar du med musen. Håll mellanslag (eller tryck *Flytta kartan*) för att flytta kartan, scrolla för att zooma.
 - Ändra och ta bort allas platser.
 
 Bakgrundskarta © [Kartverket](https://www.kartverket.no/) (CC BY 4.0). Spåren är ritade efter sporet.no. Kartan skall alltid läsas tillsammans med aktuell spårstatus på [sporet.no](https://sporet.no/).
