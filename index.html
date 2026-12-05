@@ -3222,32 +3222,37 @@ function makeRounds(o){
   }
   function score(m){
     const t=estTime(m.len,m.up,m.down,tp),fit=byTime?Math.abs(t-wantMs)/wantMs:Math.abs(m.len-Lm)/Lm;
-    let s=2*(1-Math.min(1,fit/0.2))-2.2*(m.rep/m.len)+(m.rate?(m.rate-3)/2*m.rated:0)+0.9*(1-Math.exp(-m.see.length/2))-0.3*m.rare;
-    if(hw&&H){const g=(m.up+m.down)/m.len;s-=1.4*hw*Math.min(1.5,Math.abs(g-target)/Math.max(0.004,g90-g10));}
+    let s=2.8*(1-Math.min(1,fit/0.2))-2.2*(m.rep/m.len)+(m.rate?(m.rate-3)/2*m.rated:0)+0.9*(1-Math.exp(-m.see.length/2))-0.3*m.rare;
+    if(hw&&H){const g=(m.up+m.down)/m.len;s-=2.2*hw*Math.min(1.5,Math.abs(g-target)/Math.max(0.004,g90-g10));}
     if(o.fika&&!m.fika.length)s-=3;
     return {s,t,fit};
   }
-  const cands=[];const tryAdd=edges=>{if(!edges)return;const m=measure(edges);if(m.len<300)return;const sc=score(m);if(sc.fit>0.3)return;cands.push({edges,m,sc});};
+  const cands=[];const tryAdd=edges=>{if(!edges)return;const m=measure(edges);if(m.len<300)return;const sc=score(m);if(sc.fit>0.25)return;cands.push({edges,m,sc});};
   /* 1) triangles in 16 directions, stretched until the length fits */
   let seed=(o.seed||0)*0.37;
   for(let i=0;i<16;i++){const th=(i/16)*Math.PI*2+seed;let d=LU/3.6;
-    for(let it=0;it<3;it++){
+    for(let it=0;it<5;it++){
       const a=nodeNear(st.x+d*Math.cos(th-0.55),st.y+d*Math.sin(th-0.55),fromS.dist),b=nodeNear(st.x+d*Math.cos(th+0.55),st.y+d*Math.sin(th+0.55),fromS.dist);
       if(a<0||b<0||a===S||b===S)break;const edges=loop(a===b?[a]:[a,b]);if(!edges)break;const m=measure(edges);
       const ratio=byTime?wantMs/Math.max(1,estTime(m.len,m.up,m.down,tp)):Lm/Math.max(1,m.len);
-      if(Math.abs(ratio-1)<0.12){tryAdd(edges);break;}d*=Math.max(0.5,Math.min(1.8,ratio));if(it===2)tryAdd(edges);}}
+      if(Math.abs(ratio-1)<0.07){tryAdd(edges);break;}if(Math.abs(ratio-1)<0.2)tryAdd(edges);d*=Math.max(0.5,Math.min(1.8,ratio));}}
   /* 2) through the viewpoints, selfie spots (and a café) that are within reach */
   const reach=pois.filter(p=>isFinite(fromS.dist[p.node])&&Math.hypot(p.x-st.x,p.y-st.y)<LU*0.48);
   for(const p of reach)tryAdd(loop([p.node]));
   for(let i=0;i<reach.length;i++)for(let j=i+1;j<reach.length&&j<i+6;j++)tryAdd(loop([reach[i].node,reach[j].node]));
   if(!cands.length)return {err:"Hittade ingen runda i den längden härifrån. Prova en annan längd eller startpunkt.",st};
   cands.sort((a,b)=>b.sc.s-a.sc.s);
-  const pick=[];for(const c of cands){if(pick.length>=3)break;if(pick.some(p=>{let i=0;for(const e of c.m.set)if(p.m.set.has(e))i++;return i/Math.min(c.m.set.size,p.m.set.size)>0.6;}))continue;pick.push(c);}
+  /* the best ones again, with climb and time from their full height profile (what the card will show) */
   const lead=sn?edgePartTo(E0,sn,S):[];
-  const res=pick.map(c=>{const f=lead.slice();for(const [ei,u] of c.edges){const e=N.E[ei],p=e.pts;if(e.a===u){for(let k=f.length?2:0;k<p.length;k+=2)f.push(p[k],p[k+1]);}else{for(let k=p.length-(f.length?4:2);k>=0;k-=2)f.push(p[k],p[k+1]);}}
-    if(lead.length>2)for(let k=lead.length-2;k>=0;k-=2)f.push(lead[k],lead[k+1]);
+  const flatOf=c=>{const f=lead.slice();for(const [ei,u] of c.edges){const e=N.E[ei],p=e.pts;if(e.a===u){for(let k=f.length?2:0;k<p.length;k+=2)f.push(p[k],p[k+1]);}else{for(let k=p.length-(f.length?4:2);k>=0;k-=2)f.push(p[k],p[k+1]);}}
+    if(lead.length>2)for(let k=lead.length-2;k>=0;k-=2)f.push(lead[k],lead[k+1]);return f;};
+  if(H)for(const c of cands.slice(0,24)){c.f=flatOf(c);const p=profileOf(c.f);if(!p)continue;c.p=p;const m=Object.assign({},c.m,{len:p.len,up:p.up,down:p.down});c.sc=score(m);}
+  cands.sort((a,b)=>b.sc.s-a.sc.s);
+  const pool=o.fika&&cands.some(c=>c.m.fika.length)?cands.filter(c=>c.m.fika.length):cands;
+  const pick=[];for(const c of pool){if(pick.length>=3)break;if(pick.some(p=>{let i=0;for(const e of c.m.set)if(p.m.set.has(e))i++;return i/Math.min(c.m.set.size,p.m.set.size)>0.6;}))continue;pick.push(c);}
+  const res=pick.map(c=>{const f=c.f||flatOf(c);
     /* show the same climb and time as the profile under it */
-    const p=H?profileOf(f):null,m=p?p.len:c.m.len+(lead.length>2?2*polyLenFlat(lead)*um:0),up=p?p.up:c.m.up,down=p?p.down:c.m.down;
+    const p=c.p||(H?profileOf(f):null),m=p?p.len:c.m.len+(lead.length>2?2*polyLenFlat(lead)*um:0),up=p?p.up:c.m.up,down=p?p.down:c.m.down;
     return {pts:f,m,up,down,t:estTime(m,up,down,tp),see:c.m.see,fika:c.m.fika,rate:c.m.rate,rated:c.m.rated,rep:c.m.rep/c.m.len};});
   return {st,list:res,fikaMissing:o.fika&&!res.some(r=>r.fika.length)};
 }
