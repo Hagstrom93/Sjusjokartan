@@ -11,6 +11,10 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 - **Röd ruta högst upp** betyder att du har ändringar som bara syns för dig. Tryck **Spara för alla**.
 - **Spårstatus** öppnar sporet.no med dagens preppestatus.
 - Filtrera med lagerknappen: bara ★4 och uppåt, avstånd mellan korsningar, vem som lagt till. Rita turer under *Rutter* och spela in turer under *Åk*.
+- **Skapa runda** (under *Rutter*): välj längd eller tid, hur kuperat det får vara och om du vill fika, så föreslår kartan tre slingor från hyttan, din position eller en punkt du pekar ut.
+- **Höjdprofil och tid** på rutter, spårbitar och medan du åker, räknat med ditt tempo (Lugnt med barn, Normalt, Träning – går att ändra).
+- **Väder** vid hyttan: knappen med sol och moln. Timme för timme i dag och i morgon, och de kommande dagarna.
+- **Offline:** kartan fungerar utan täckning. Lägg den gärna på hemskärmen och ladda ner hela området under Inställningar → Offline. Det du sparar utan täckning skickas av sig själv när du får nät.
 
 **Admin** (den som har GitHub-nyckeln):
 - Ändra de röda spåren: tryck på en spårbit → *Ta bort biten*, *Spåras sällan* eller *Rita nytt spår*.
@@ -19,10 +23,13 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 - På datorn ritar du med musen. Håll mellanslag (eller tryck *Flytta kartan*) för att flytta kartan, scrolla för att zooma.
 - Ändra och ta bort allas platser.
 
-Bakgrundskarta © [Kartverket](https://www.kartverket.no/) (CC BY 4.0). Spåren är ritade efter sporet.no. Kartan skall alltid läsas tillsammans med aktuell spårstatus på [sporet.no](https://sporet.no/).
+Bakgrundskarta och höjddata © [Kartverket](https://www.kartverket.no/) (CC BY 4.0). Väderdata från [MET Norway](https://www.met.no/) (CC BY 4.0). Spåren är ritade efter sporet.no. Kartan skall alltid läsas tillsammans med aktuell spårstatus på [sporet.no](https://sporet.no/).
 
 ## Filer
 - `index.html` – appen.
 - `platser.json` – platser, sträckor och ändringar av spåren. Uppdateras direkt från appen. Ladda inte upp den för hand.
 - `omdomen.json` – betyg och kommentarer. Skapas av appen första gången någon sätter ett betyg.
 - `bidrag.json` – skapas av appen när admin slår på lösenordet. Innehåller nyckeln krypterad med lösenordet.
+- `rutter.json` – delade rutter.
+- `hojd.json` – höjder längs spåren från Kartverket, gjord en gång av *Actions → Höjddata för spåren* (`tools/hojd.py`). Spår som ritas senare får sina höjder direkt från Kartverket när de visas.
+- `sw.js`, `manifest.webmanifest`, `icon-*.png` – gör att kartan fungerar offline och kan läggas på hemskärmen.
