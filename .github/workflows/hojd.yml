@@ -1,0 +1,25 @@
+name: Höjddata för spåren
+# Körs för hand (Actions → Höjddata för spåren → Run workflow) när spårnätet har ändrats.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hojd
+  cancel-in-progress: false
+jobs:
+  hojd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hämta höjder från Kartverket
+        run: python3 tools/hojd.py
+      - name: Spara hojd.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898599+github-actions[bot]@users.noreply.github.com"
+          git add hojd.json
+          git diff --cached --quiet && { echo "Ingen ändring"; exit 0; }
+          git commit -m "Höjddata för spåren"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
