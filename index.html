@@ -516,7 +516,6 @@ const CATS=[
   {id:"selfie",n:"Dags för selfie",s:"Selfie",e:"📷",c:"#2B2B2B",icon:true,sym:"emoji",lab:"far"},
   {id:"birken",n:"Birkenspåret",c:"#F02BC8",lineOnly:true,grp:"ski"},
   {id:"fika",n:"Fika & mat",e:"☕",c:"#8A5A2B",icon:true,sym:"emoji",lab:"far"},
-  {id:"utsikt",n:"Utsikt",e:"🌄",c:"#7A3FD0",icon:true,sym:"emoji",lab:"far"},
   {id:"parkering",n:"Parkering",e:"🅿️",c:"#1463D6",icon:true,sym:"emoji",lab:"far"},
   {id:"ovrigt",n:"Övrigt",e:"📍",c:"#56675B",icon:true,sym:"emoji",lab:"far"}
 ];
@@ -541,7 +540,7 @@ function parseData(d){
   d.items=d.items.filter(it=>it&&it.id&&isFinite(it.x)&&isFinite(it.y));
   for(const it of d.items){if(it.segs&&!(Array.isArray(it.segs)&&it.segs.every(q=>Array.isArray(q)&&q.length===3&&q.every(isFinite))))delete it.segs;}
   if(!(d.shift&&isFinite(d.shift.x)&&isFinite(d.shift.y)))delete d.shift;
-  for(const it of d.items){if(it.cat==="koll"&&ORT_IDS.has(it.id)&&!d.ortDone)it.cat="ort";}
+  for(const it of d.items){if(it.cat==="koll"&&ORT_IDS.has(it.id)&&!d.ortDone)it.cat="ort";if(it.cat==="utsikt")it.cat="selfie";}
   d.ortDone=1;
   const tr=parseTrails(d.trails);if(tr)d.trails=tr;else delete d.trails;
   if(d.sym&&typeof d.sym==="object"){const o={};for(const k in d.sym)if(typeof d.sym[k]==="string")o[k]=d.sym[k];d.sym=o;if(!Object.keys(o).length)delete d.sym;}else delete d.sym;
@@ -587,7 +586,7 @@ function rebuildItems(){
   const hid=new Set(state.hidden);
   ITEMS=DATA.items.filter(i=>!hid.has(i.id)).map(i=>Object.assign({},i,state.edits[i.id]||{},{builtin:true,edited:!!state.edits[i.id]}))
     .concat(state.own.map(o=>Object.assign({},o,{builtin:false})));
-  for(const it of ITEMS){it._lines=(it.lines||[]);it._bb=null;it._sids=null;}
+  for(const it of ITEMS){it._lines=(it.lines||[]);it._bb=null;it._sids=null;if(it.cat==="utsikt")it.cat="selfie";} /* Utsikt is now part of Selfie */
   if(STRETCH_READY)resolveStretches();
   itemsVer++;
 }
@@ -3167,7 +3166,7 @@ function oneWayEdges(N){
 function segRatings(N){const r=new Float32Array(N.S.length);N.S.forEach((s,i)=>{const a=ratingsFor(s);if(a.length)r[i]=a.reduce((x,y)=>x+y.s,0)/a.length;});return r;}
 function roundPois(N,fika){
   const out=[];
-  for(const it of ITEMS){const k=it.cat==="selfie"||it.cat==="utsikt"?"see":fika&&it.cat==="fika"?"fika":null;if(!k||!hasPin(it))continue;
+  for(const it of ITEMS){const k=it.cat==="selfie"?"see":fika&&it.cat==="fika"?"fika":null;if(!k||!hasPin(it))continue;
     const r=netSnap(N,it.x,it.y,9);if(!r)continue;out.push({it,k,e:r.e,x:it.x,y:it.y,node:r.along<N.E[r.e].len/2?N.E[r.e].a:N.E[r.e].b});}
   return out;
 }
@@ -3301,7 +3300,7 @@ function roundSheet(d){
 /* named places by name; the many unnamed selfie spots as a count */
 function passNames(c){
   const out=[],anon={};for(const it of c.see){const def=(CAT[it.cat]||{}).n;if(!it.name||it.name===def||/^dags för selfie/i.test(it.name))anon[it.cat]=(anon[it.cat]||0)+1;else out.push(it.name);}
-  for(const k in anon){const n=anon[k];out.unshift(k==="selfie"?(n===1?"1 selfieställe":n+" selfieställen"):(n===1?"1 utsiktspunkt":n+" utsiktspunkter"));}
+  for(const k in anon){const n=anon[k];out.unshift(n===1?"1 selfieställe":n+" selfieställen");}
   for(const it of c.fika)out.push("☕ "+it.name);return out;
 }
 function roundToRoute(i,follow){
