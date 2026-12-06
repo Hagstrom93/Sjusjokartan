@@ -1,7 +1,7 @@
 /* Sjusjoen by Hagström – keeps the map working without coverage.
    The app and its data files: network first, the saved copy when there is no coverage.
    Kartverket's base map: saved squares first (downloaded or already seen), else the network. */
-const V="b879c2b3d4",APP="app-"+V,DATA="data",AUTO="kart-auto",DL="kart-nedladdad",AUTO_MAX=3000;
+const V="a8dd5a2027",APP="app-"+V,DATA="data",AUTO="kart-auto",DL="kart-nedladdad",AUTO_MAX=3000;
 const CORE=["./","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(APP).then(c=>c.addAll(CORE)).catch(()=>{}).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("app-")&&k!==APP).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
