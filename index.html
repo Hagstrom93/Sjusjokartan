@@ -942,7 +942,7 @@ const HS_URL=(z,x,y)=>{const o=20037508.342789244,s=2*o/Math.pow(2,z),f=v=>v.toF
   return "https://wms.geonorge.no/skwms1/wms.hoyde-dtm-nhm-25833?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=NHM_DTM_25833:skyggerelieff&STYLES=&CRS=EPSG:3857&BBOX="+f(x*s-o)+","+f(o-(y+1)*s)+","+f((x+1)*s-o)+","+f(o-y*s)+"&WIDTH=256&HEIGHT=256&FORMAT=image/png&v=2";};
 const shadeOn=()=>state.filter.shade!==false;
 /* how strongly: the slopes here are gentle, so the shading is exaggerated (contrast k) and laid on once or twice */
-const SHADE_LV={latt:{k:3,p:1,n:"Lätt"},tydlig:{k:3,p:2,n:"Tydlig"},kraftig:{k:4.2,p:2,n:"Kraftig"}};
+const SHADE_LV={latt:{k:5,p:2,n:"Lätt"},tydlig:{k:7,p:2,n:"Tydlig"},kraftig:{k:8,p:3,n:"Kraftig"}};
 const shadeLv=()=>SHADE_LV[state.filter.shadeLv]||SHADE_LV.tydlig;
 const HS_FLAT=162; /* grey value of flat ground in Kartverket's hillshade */
 function hsImg(n){if(n.hs)return n.hs;const im=new Image();im.decoding="async";im.crossOrigin="anonymous";n.hs=im;
@@ -1049,7 +1049,7 @@ function drawMap(){
      Twice when zoomed in, so slopes read clearly; once further out where it would get busy. */
   if(shadeOn()){const prev=cx.globalCompositeOperation,lv=shadeLv();cx.globalCompositeOperation="soft-light";
     for(const set of ["lo","hi"])for(const [,n] of kvNodes[set]){if(!n.ok)continue;const im=hsImg(n);if(!im._ok)continue;
-      const src=hsCanvas(n,lv.k),passes=src===im?2:n.z>=13?lv.p:1;
+      const src=hsCanvas(n,lv.k),passes=src===im?2:n.z>=13?lv.p:Math.max(1,lv.p-1);
       cx.save();cx.transform(n.m[0],n.m[1],n.m[2],n.m[3],n.m[4],n.m[5]);for(let p=0;p<passes;p++)cx.drawImage(src,0,0,256,256);cx.restore();}
     cx.globalCompositeOperation=prev;}
   cx.restore();
