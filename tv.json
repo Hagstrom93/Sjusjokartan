@@ -2,7 +2,7 @@
 "v": 2,
 "updated": "2026-12-06",
 "auto": true,
-"from": "2026-12-05",
+"from": "2026-12-06",
 "to": "2026-12-27",
 "note": "Längd: starttider från FIS (svensk tid), sänds på Viaplay. Skidskytte: SVT:s sändningstider. Uppdateras automatiskt varje vecka.",
 "links": [
@@ -21,64 +21,10 @@
 ],
 "e": [
 {
-"d": "2026-12-05",
-"t": "10.15",
-"s": "langd",
-"n": "Sprint, kval fristil, damer",
-"p": "Trondheim",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0009/results-pda.htm"
-},
-{
-"d": "2026-12-05",
-"t": "10.52",
-"s": "langd",
-"n": "Sprint, kval fristil, herrar",
-"p": "Trondheim",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0010/results-pda.htm"
-},
-{
-"d": "2026-12-05",
-"t": "12.15",
-"end": "13.00",
-"s": "skidskytte",
-"n": "Jaktstart, damer",
-"p": "Hochfilzen",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-05",
-"t": "12.45",
-"s": "langd",
-"n": "Sprint, final fristil, damer",
-"p": "Trondheim",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0011/results-pda.htm"
-},
-{
-"d": "2026-12-05",
-"t": "13.33",
-"s": "langd",
-"n": "Sprint, final fristil, herrar",
-"p": "Trondheim",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0012/results-pda.htm"
-},
-{
-"d": "2026-12-05",
-"t": "14.30",
-"end": "15.15",
-"s": "skidskytte",
-"n": "Jaktstart, herrar",
-"p": "Hochfilzen",
-"ch": "SVT1 / SVT Play"
-},
-{
 "d": "2026-12-06",
 "t": "10.30",
 "s": "langd",
-"n": "Skiathlon 20 km klassiskt, herrar",
+"n": "Skiathlon 20 km, herrar",
 "p": "Trondheim",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0014/results-pda.htm"
@@ -96,7 +42,7 @@
 "d": "2026-12-06",
 "t": "12.30",
 "s": "langd",
-"n": "Skiathlon 20 km klassiskt, damer",
+"n": "Skiathlon 20 km, damer",
 "p": "Trondheim",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0013/results-pda.htm"
@@ -132,7 +78,7 @@
 "d": "2026-12-11",
 "t": "16.00",
 "s": "langd",
-"n": "Teamsprint, kval fristil, damer",
+"n": "Teamsprint fristil, kval, damer",
 "p": "Davos",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0020/results-pda.htm"
@@ -141,7 +87,7 @@
 "d": "2026-12-11",
 "t": "16.00",
 "s": "langd",
-"n": "Teamsprint, kval fristil, herrar",
+"n": "Teamsprint fristil, kval, herrar",
 "p": "Davos",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0021/results-pda.htm"
@@ -177,7 +123,7 @@
 "d": "2026-12-12",
 "t": "14.30",
 "s": "langd",
-"n": "Sprint, kval fristil, herrar",
+"n": "Sprint fristil, kval, herrar",
 "p": "Davos",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0017/results-pda.htm"
@@ -186,7 +132,7 @@
 "d": "2026-12-12",
 "t": "14.30",
 "s": "langd",
-"n": "Sprint, kval fristil, damer",
+"n": "Sprint fristil, kval, damer",
 "p": "Davos",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0016/results-pda.htm"
@@ -204,7 +150,7 @@
 "d": "2026-12-12",
 "t": "17.00",
 "s": "langd",
-"n": "Sprint, final fristil, herrar",
+"n": "Sprint fristil, final, herrar",
 "p": "Davos",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0019/results-pda.htm"
@@ -213,7 +159,7 @@
 "d": "2026-12-12",
 "t": "17.00",
 "s": "langd",
-"n": "Sprint, final fristil, damer",
+"n": "Sprint fristil, final, damer",
 "p": "Davos",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0018/results-pda.htm"
