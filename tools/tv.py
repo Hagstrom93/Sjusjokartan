@@ -33,35 +33,34 @@ def get(url, tries=3):
 
 now = datetime.now(SE)
 today = now.date()
-first, last = today - timedelta(days=1), today + timedelta(days=DAYS)
+first, last = today, today + timedelta(days=DAYS)
 if not SEASON:
     SEASON = str(today.year + 1 if today.month >= 7 else today.year)
 
 # ---------------- längd: FIS ----------------
-SV = [(r"Heat Mass Start", "heatmasstart"), (r"Mass Start", "masstart"), (r"Interval Start", "intervallstart"),
-      (r"Team Sprint Qualification", "teamsprint, kval"), (r"Team Sprint Final", "teamsprint, final"), (r"Team Sprint", "teamsprint"),
-      (r"Sprint Qualification", "sprint, kval"), (r"Sprint Final", "sprint, final"), (r"Sprint", "sprint"),
-      (r"Skiathlon", "skiathlon"), (r"Pursuit", "jaktstart"), (r"Mixed Relay", "mixstafett"), (r"Relay", "stafett"),
-      (r"Classic", "klassiskt"), (r"Free", "fristil")]
+KIND = [(r"Heat Mass Start", "heatmasstart"), (r"Mass Start", "masstart"), (r"Interval Start", "intervallstart"),
+        (r"Team Sprint", "teamsprint"), (r"Sprint", "sprint"), (r"Skiathlon", "skiathlon"), (r"Pursuit", "jaktstart"),
+        (r"Mixed Relay", "mixstafett"), (r"Relay", "stafett")]
+QUAL = [(r"Qualification", "kval"), (r"Final", "final")]
 
 def sv_event(ev, gender):
-    s = ev
-    m = re.match(r"\s*([\d.,x]+)\s*km\s*", s)
-    dist = ""
-    if m:
-        dist = m.group(1).replace(".", ",") + " km"; s = s[m.end():]
-    parts = []
-    for pat, rep in SV:
-        if re.search(pat, s):
-            parts.append(rep); s = re.sub(pat, "", s)
-    style = [p for p in parts if p in ("klassiskt", "fristil")]
-    kind = [p for p in parts if p not in ("klassiskt", "fristil")]
-    name = ", ".join(kind) if kind else ev.strip()
-    name = name[:1].upper() + name[1:]
-    if dist and not name.lower().startswith("sprint") and "teamsprint" not in name.lower():
-        name = name + " " + dist
-    if style:
-        name += " " + style[0]
+    m = re.search(r"(\d+x[\d.,]+|[\d.,]+)\s*km", ev)
+    dist = m.group(1).replace(".", ",") + " km" if m else ""
+    kind = next((r for p, r in KIND if re.search(p, ev)), None)
+    qual = next((r for p, r in QUAL if re.search(p, ev)), "")
+    style = "" if kind == "skiathlon" else "klassiskt" if "Classic" in ev else "fristil" if "Free" in ev else ""
+    if not kind:
+        name = ev.strip()
+    elif kind == "intervallstart" and dist:
+        name = dist + (" " + style if style else "") + ", intervallstart"
+    else:
+        name = kind[:1].upper() + kind[1:]
+        if dist and kind not in ("sprint", "teamsprint"):
+            name += " " + dist
+        if style:
+            name += " " + style
+        if qual:
+            name += ", " + qual
     g = {"Men": "herrar", "Women": "damer", "Mixed": "mix"}.get(gender, "")
     return name + (", " + g if g else "")
 

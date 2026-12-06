@@ -18,7 +18,7 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 - **Offline:** kartan fungerar utan täckning. Lägg den gärna på hemskärmen och ladda ner hela området under Inställningar → Offline. Det du sparar utan täckning skickas av sig själv när du får nät.
 
 **Admin** (den som har GitHub-nyckeln):
-- Ändra de röda spåren: tryck på en spårbit → *Ta bort biten*, *Spåras sällan* eller *Rita nytt spår*.
+- Ändra de röda spåren: tryck på en spårbit → *Ta bort biten*, *Spåras sällan / transit* eller *Rita nytt spår*.
 - Ta bort kommentarer.
 - Välj symbol för varje kategori: Inställningar → Admin → *Symboler på kartan*.
 - På datorn ritar du med musen. Håll mellanslag (eller tryck *Flytta kartan*) för att flytta kartan, scrolla för att zooma.
