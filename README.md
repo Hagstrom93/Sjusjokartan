@@ -14,6 +14,7 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 - **Generera runda** (under *Rutter*): välj längd eller tid, hur kuperat det får vara och vad du vill ha längs vägen (selfieställen, fika, stjärnmärkta spår, Hagströms klassiker, tuffa uppförsbackar, långa utförslöpor, undvik varningar), så föreslår kartan tre slingor från hyttan, din position eller en punkt du pekar ut. Varje runda visar en lista över det du passerar, i ordning med kilometer.
 - **Höjdprofil och tid** på rutter, spårbitar och medan du åker, räknat med ditt tempo (Lugnt med barn, Normalt, Träning – går att ändra).
 - **Vintersport på TV:** TV-knappen visar dagens världscup i längdskidor och skidskytte med svenska tider, och de närmaste tävlingsdagarna. Tablån ligger i `tv.json` och uppdateras för hand.
+- **Terrängskuggning** gör backar och dalar lättare att se. Slå av och på under lagerknappen.
 - **Väder** vid hyttan: knappen med sol och moln. Timme för timme i dag och i morgon, och de kommande dagarna.
 - **Offline:** kartan fungerar utan täckning. Lägg den gärna på hemskärmen och ladda ner hela området under Inställningar → Offline. Det du sparar utan täckning skickas av sig själv när du får nät.
 
@@ -24,7 +25,7 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 - På datorn ritar du med musen. Håll mellanslag (eller tryck *Flytta kartan*) för att flytta kartan, scrolla för att zooma.
 - Ändra och ta bort allas platser.
 
-Bakgrundskarta och höjddata © [Kartverket](https://www.kartverket.no/) (CC BY 4.0). Väderdata från [MET Norway](https://www.met.no/) (CC BY 4.0). Spåren är ritade efter sporet.no. Kartan skall alltid läsas tillsammans med aktuell spårstatus på [sporet.no](https://sporet.no/).
+Bakgrundskarta, terrängskuggning och höjddata © [Kartverket](https://www.kartverket.no/) (CC BY 4.0). Väderdata från [MET Norway](https://www.met.no/) (CC BY 4.0). Spåren är ritade efter sporet.no. Kartan skall alltid läsas tillsammans med aktuell spårstatus på [sporet.no](https://sporet.no/).
 
 ## Filer
 - `index.html` – appen.
