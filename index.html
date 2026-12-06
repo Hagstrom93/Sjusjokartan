@@ -402,6 +402,7 @@ body.pen #unsaved,body.planning #unsaved,body.ride #unsaved,body.picking #unsave
 .along li::before{content:"";position:absolute;left:-7.5px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--gps);border:2px solid var(--surface)}
 .along .km{min-width:64px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
 .along small{color:var(--muted);font-weight:600}
+.legend .segsw{display:inline-block;width:30px;height:9px;border-radius:5px;background:#E8261C;box-shadow:0 0 0 2.5px #262B27;margin:0 12px 0 3px;vertical-align:middle;flex:none}
 .alongd{margin:10px 0 4px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 .alongd summary{cursor:pointer;font-weight:800;font-size:16px;padding:11px 0;list-style:none;display:flex;align-items:center;gap:8px}
 .alongd summary::-webkit-details-marker{display:none}
@@ -806,7 +807,12 @@ function curSyms(){return state.sym||DATA.sym||{};}
 function catBg(catId){const v=curSyms()["bg:"+catId];return v==="0"?false:v==="1"?true:(CAT[catId]||{}).bg!==false;}
 /* some markers only show when you are fairly close (warnings, road crossings, barriers) */
 const NEAR_S=1.15;
-function catVis(catId){const v=curSyms()["vis:"+catId];return v==="near"||v==="all"?v:((CAT[catId]||{}).vis||"all");}
+/* a named stretch of trail is a "segment" */
+const isSegment=it=>it.cat!=="birken"&&it._lines&&it._lines.length>0;
+const typeName=it=>isSegment(it)&&it.cat==="namn"?"Segment":catShort(catOf(it));
+const segVisible=s=>catVis("segment")==="all"||s>=NEAR_S;
+const visDef=catId=>catId==="segment"?"near":((CAT[catId]||{}).vis||"all");
+function catVis(catId){const v=curSyms()["vis:"+catId];return v==="near"||v==="all"?v:visDef(catId);}
 function catSym(catId){const c=CAT[catId]||CAT.ovrigt;let s=curSyms()[catId]||c.sym||"dot";if(!SYMS[s]||(s==="emoji"&&!c.e))s=c.sym&&(c.sym!=="emoji"||c.e)?c.sym:"dot";return s;}
 function symInner(sym,c,bare){const S=SYMS[sym]||SYMS.dot;
   if(bare){/* just the symbol, in the category colour with a thin white edge */
@@ -913,7 +919,7 @@ function layoutLabels(){
   first.forEach(place);
   /* names along the marked stretches */
   if(state.filter.labels&&state.filter.lines&&s>=0.35){
-    const L=ITEMS.filter(it=>it._lines.length&&isShown(it)&&(s>=0.6||it.key||it.cat==="birken")).sort((a,b)=>(b.id===selectedId)-(a.id===selectedId)||(!!b.key)-(!!a.key)||avgRating(b.id)-avgRating(a.id)||itemLen(b)-itemLen(a));
+    const L=ITEMS.filter(it=>it._lines.length&&isShown(it)&&(it.id===selectedId||it.cat==="birken"||(isSegment(it)?segVisible(s):(s>=0.6||it.key)))).sort((a,b)=>(b.id===selectedId)-(a.id===selectedId)||(!!b.key)-(!!a.key)||avgRating(b.id)-avgRating(a.id)||itemLen(b)-itemLen(a));
     for(const it of L){const t=placeLineText(it,occ,free);if(t)lineTexts.push(t);}
   }
   rest.forEach(place);
@@ -1076,7 +1082,11 @@ function drawMap(){
   for(const it of ITEMS){if(!isShown(it))continue;const c=catOf(it).c,isSel=it.id===sel;
     for(const ar of it.areas||[]){const p=flatPath(ar,true);cx.globalAlpha=isSel?.4:.16;cx.fillStyle=c;cx.fill(p);if(isSel){cx.globalAlpha=.7;cx.strokeStyle=c;cx.lineWidth=u(1.5);cx.stroke(p);}}}
   const bw=Math.max(7,Math.min(15,4.5+3*s));
-  for(const it of ITEMS){if(!isShown(it)||it.cat==="birken"||!it._lines.length)continue;const isSel=it.id===sel;if(!showLines&&!isSel)continue;if(it.segs&&!isSel)continue;
+  /* segments: a dark edge on both sides of the trail, like a road casing; only when zoomed in */
+  const segOn=segVisible(s);
+  for(const it of ITEMS){if(!isShown(it)||!isSegment(it))continue;const isSel=it.id===sel;if(!isSel&&(!showLines||!segOn))continue;
+    if(it.segs){cx.globalAlpha=isSel?.95:.8;cx.strokeStyle="#262B27";cx.lineWidth=u(Math.max(2.2,Math.min(4.2,1.6+s*0.45))+(isSel?6:3.6));for(const f of it._lines)cx.stroke(flatPath(f));
+      if(isSel){cx.globalAlpha=.35;cx.strokeStyle=catOf(it).c;cx.lineWidth=u(bw+8);for(const f of it._lines)cx.stroke(flatPath(f));}continue;}
     cx.globalAlpha=isSel?.62:.3;cx.strokeStyle=catOf(it).c;cx.lineWidth=u(isSel?bw+5:bw);for(const f of it._lines)cx.stroke(flatPath(f));}
   /* the stretch being named right now (not saved yet) */
   const pv=sheet&&sheet.name==="pinEdit"&&sheet.data.lines;
@@ -1792,7 +1802,7 @@ function iconHtml(it){const c=catOf(it);if(c.lineOnly||(it._lines||it.lines||[])
 function legendHtml(){const sy=id=>'<span class="sym">'+symPreview(id)+'</span>';
   const other=CATS.filter(c=>c.sym&&catGrp(c.id)==="other"&&ITEMS.some(i=>i.cat===c.id)).map(c=>'<li>'+sy(c.id)+esc(catShort(c))+'</li>').join("");
   return '<h3 class="lgh">⛷ Skidåkning <span class="hint small">runda symboler, kursiva namn</span></h3><ul class="legend">'+
-  '<li><span class="txt">Motorvägen</span>Hagströms mycket officiella namn – längs spåret när det gäller en hel sträcka</li>'+
+  '<li><span class="segsw"></span>Segment – namngiven del av spåret, syns när man zoomat in</li>'+
 
   '<li>'+sy("namn")+'Officiellt namn på en plats</li>'+
   '<li>'+sy("varning")+'Varning</li>'+
@@ -1839,7 +1849,7 @@ function placeRows(q){
   if(q){const n=norm(q);list=ITEMS.filter(it=>norm(it.name+" "+(it.note||"")+" "+catOf(it).n).includes(n));}
   list=sortItems(list);
   if(!list.length)return '<li><p class="hint" style="padding:12px 2px">'+(q?"Inget matchar “"+esc(q)+"”.":"Inget att visa med nuvarande filter.")+'</p></li>';
-  return list.map(it=>{const c=catOf(it);let sub=catShort(c);const d=distTo(it);if(d!=null)sub+=" · "+fmtDist(d)+" bort";else if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));
+  return list.map(it=>{const c=catOf(it);let sub=typeName(it);const d=distTo(it);if(d!=null)sub+=" · "+fmtDist(d)+" bort";else if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));
     if(!it.builtin)sub+=" · bara hos dig";else if(it.by)sub+=" · av "+it.by;if(it.note)sub+=" · "+it.note;
     return '<li><button class="row" data-act="openPin" data-id="'+esc(it.id)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+esc(it.name||c.n)+(avgRating(it.id)?' <span class="stars">★'+fmtAvg(avgRating(it.id))+'</span>':"")+'</span><span class="t2">'+esc(sub)+"</span></span></button></li>";}).join("");
 }
@@ -1866,7 +1876,7 @@ function drawSearch(){
   const q=$("#sq").value,ul=$("#sres");searchList=searchHits(q);searchSel=0;
   if(!q.trim()){ul.innerHTML="";return;}
   if(!searchList.length){ul.innerHTML='<li class="none">Inget namn börjar på “'+esc(q.trim())+'”.</li>';return;}
-  ul.innerHTML=searchList.map((h,i)=>{const it=h.it,c=catOf(it);let sub=catShort(c);if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));if(it.by)sub+=" · av "+it.by;
+  ul.innerHTML=searchList.map((h,i)=>{const it=h.it,c=catOf(it);let sub=typeName(it);if(it._lines.length&&T)sub+=" · "+fmtDist(itemLen(it));if(it.by)sub+=" · av "+it.by;
     return '<li><button class="row" data-sid="'+esc(it.id)+'" role="option" aria-selected="'+(i===0)+'">'+iconHtml(it)+'<span class="tx"><span class="t1">'+markHit(it.name||c.n,q)+'</span><span class="t2">'+esc(sub)+'</span></span></button></li>';}).join("");
 }
 function openSearch(){
@@ -1894,13 +1904,13 @@ intro(){return '<h2>Sjusjoen by Hagström</h2><p>Längdspåren runt hyttan, med 
 platser(d){
   const q=d.q||"";const shown=ITEMS.filter(isShown).length,n=filterCount();
   return '<h2>Platser</h2><input class="search" id="pq" type="search" placeholder="Sök plats, t.ex. Motorvägen" value="'+esc(q)+'" autocomplete="off">'+
-  '<div class="btns" style="margin-top:10px"><button class="btn primary" data-act="newPin">+ Ny plats</button><button class="btn primary" data-act="newLine">✏️ Ny sträcka</button>'+(isAdmin()?'<button class="btn" data-act="trailNew">🎿 Nytt spår</button>':"")+'<button class="btn" data-act="openFilter">Filtrera'+(n?" ("+n+")":"")+'</button></div>'+pendingHtml()+
+  '<div class="btns" style="margin-top:10px"><button class="btn primary" data-act="newPin">+ Ny plats</button><button class="btn primary" data-act="newLine">✏️ Nytt segment</button>'+(isAdmin()?'<button class="btn" data-act="trailNew">🎿 Nytt spår</button>':"")+'<button class="btn" data-act="openFilter">Filtrera'+(n?" ("+n+")":"")+'</button></div>'+pendingHtml()+
   '<p class="hint small" style="margin:8px 0 0">'+(q?"Söker bland alla "+ITEMS.length+" platser.":"Visar "+shown+" av "+ITEMS.length+" platser"+(gps&&T?", närmast först.":"."))+' Håll fingret på kartan för att lägga till en plats där.</p>'+
   '<ul class="list" id="plist">'+placeRows(q)+'</ul>'+
   (state.hidden.length?'<div class="btns"><button class="btn" data-act="showHidden">Borttagna platser ('+state.hidden.length+')</button></div>':"")+
   (isAdmin()?'<h3>Dela kartan</h3><p class="hint">Dina ändringar sparas först bara i den här webbläsaren. Tryck <b>Spara för alla</b> så hamnar de på GitHub och alla ser dem.</p>'+
    '<div class="btns"><button class="btn" data-act="ghSave">Spara för alla</button>'+(T?'<button class="btn" data-act="exportPins">Exportera som GPX</button>':"")+'</div>'
-  :'<h3>Lägga till platser</h3><p class="hint">'+(contribOn()?"Har du fått lösenordet till kartan kan du spara nya platser och sträckor för alla, med ditt namn på, och sätta betyg och skriva kommentarer. Andras platser kan bara den som sköter kartan ändra.":"Platser du lägger till sparas i den här webbläsaren och syns bara för dig.")+'</p>'+
+  :'<h3>Lägga till platser</h3><p class="hint">'+(contribOn()?"Har du fått lösenordet till kartan kan du spara nya platser och segment för alla, med ditt namn på, och sätta betyg och skriva kommentarer. Andras platser kan bara den som sköter kartan ändra.":"Platser du lägger till sparas i den här webbläsaren och syns bara för dig.")+'</p>'+
    (T?'<div class="btns"><button class="btn" data-act="exportPins">Exportera som GPX</button></div>':""));
 },
 filter(){
@@ -1914,7 +1924,7 @@ filter(){
   return '<h2>Visa på kartan</h2>'+groups+'<h3 style="margin-top:12px">Typer</h3><div class="chips">'+chips+'</div>'+byChips+
   '<label class="toggle"><span>★ Visa bara ★4 och uppåt</span><input type="checkbox" data-tog="stars" '+(f.stars?"checked":"")+'></label>'+
   '<label class="toggle"><span>Namn på kartan</span><input type="checkbox" data-tog="labels" '+(f.labels?"checked":"")+'></label>'+
-  '<label class="toggle"><span>Namn längs sträckor</span><input type="checkbox" data-tog="lines" '+(f.lines?"checked":"")+'></label>'+
+  '<label class="toggle"><span>Segment</span><input type="checkbox" data-tog="lines" '+(f.lines?"checked":"")+'></label>'+
   '<label class="toggle"><span>Röda skidspår</span><input type="checkbox" data-tog="trails" '+(f.trails?"checked":"")+'></label>'+
   '<label class="toggle"><span>Avstånd mellan korsningar</span><input type="checkbox" data-tog="dist" '+(f.dist?"checked":"")+'></label>'+
   '<div class="toggle"><span>Bakgrundskarta</span><span class="chips" style="margin:0"><button class="chip" data-act="setBase" data-base="topograatone" aria-pressed="'+(f.base!=="topo")+'">Gråtone</button><button class="chip" data-act="setBase" data-base="topo" aria-pressed="'+(f.base==="topo")+'">Färg</button></span></div>'+
@@ -1938,13 +1948,13 @@ seg(d){
 pinView(d){
   const it=itemById(d.id);if(!it)return "<p>Platsen finns inte längre.</p>";const c=catOf(it);
   const admin=isAdmin(),mine=!it.builtin;
-  let html='<h2>'+(c.icon?c.e+" ":"")+esc(it.name||c.n)+'</h2><div class="cathead" style="--c:'+c.c+'"><span class="sw"></span>'+esc(c.n)+(mine?" · bara hos dig":"")+(it.edited?" · ändrad av dig":"")+'</div>';
+  let html='<h2>'+(c.icon?c.e+" ":"")+esc(it.name||c.n)+'</h2><div class="cathead" style="--c:'+c.c+'"><span class="sw"></span>'+esc(isSegment(it)&&it.cat==="namn"?"Segment":c.n)+(mine?" · bara hos dig":"")+(it.edited?" · ändrad av dig":"")+'</div>';
   if(it.by)html+='<p class="hint">👤 Tillagd av <b>'+esc(it.by)+'</b>'+(it.added?" · "+esc(new Date(it.added).toLocaleDateString("sv-SE",{day:"numeric",month:"short",year:"numeric"})):"")+'</p>';
   if(it.key)html+='<p class="hint" style="margin:-4px 0 6px">🔑 Nyckeldestination</p>';
   if(it.dir&&it._lines.length)html+='<p class="hint" style="margin:-4px 0 6px">➜ Enkelriktad – åk åt hållet pilarna visar</p>';
   html+='<p class="rsum">'+ratingSummary(it.id)+'</p>';
   if(it.note)html+="<p>"+esc(it.note).replace(/\n/g,"<br>")+"</p>";
-  if(it._lines.length&&T)html+='<p class="hint">'+(it.cat==="birken"?"Markerad sträcka på kartan":"Sträckan")+' är cirka '+fmtDist(itemLen(it))+'.</p>';
+  if(it._lines.length&&T)html+='<p class="hint">'+(it.cat==="birken"?"Markerad sträcka på kartan":"Segmentet")+' är cirka '+fmtDist(itemLen(it))+'.</p>';
   if(it.dashed)html+='<p class="hint">Den röda streckade biten spåras inte alltid.</p>';
   if(d.seg){const sg=segAt(d.seg.x,d.seg.y,3);if(sg)html+='<div class="status">Biten du tryckte på är <b>'+fmtDist(segMeters(sg))+'</b> mellan två korsningar. <button class="lnk" data-act="openSegHere">Visa biten</button></div>';}
   if(T){const ll=toLL(it.x,it.y),dd=distTo(it);
@@ -1952,7 +1962,7 @@ pinView(d){
   if(it.builtin)html+=omdHtml(it.id,d);
   html+='<div class="btns">';
   if(it._lines.length)html+='<button class="btn" data-act="showWhole">Visa hela sträckan</button>'+(T?'<button class="btn" data-act="lineRoute">Följ som rutt</button>':"");
-  if((admin||mine)&&(!c.lineOnly||it.cat==="birken"))html+='<button class="btn" data-act="drawLine">✏️ '+(it._lines.length?"Ändra bitarna":"Gör till sträcka")+'</button>';
+  if((admin||mine)&&(!c.lineOnly||it.cat==="birken"))html+='<button class="btn" data-act="drawLine">✏️ '+(it._lines.length?"Ändra bitarna":"Gör till segment")+'</button>';
   if(T&&!c.lineOnly){const ll=toLL(it.x,it.y);html+='<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+ll[0].toFixed(6)+","+ll[1].toFixed(6)+'">Vägbeskrivning</a><button class="btn" data-act="copyLL">Kopiera koordinater</button>';}
   html+='</div>';
   if(mine&&!admin&&contribOn())html+='<div class="status warn">Den här platsen syns bara för dig.<div class="btns" style="margin:8px 0 0"><button class="btn primary" data-act="shareOne">Dela med alla</button></div></div>';
@@ -1990,7 +2000,8 @@ syms(){
       (c.id!=="hytta"&&SYMS[cur]&&SYMS[cur].t!=="dot"?'<div class="labopts"><span class="hint small">Bakgrund:</span>'+[["1","Med bakgrund"],["0","Bara symbolen"]].map(o=>'<button class="chip sm" data-act="setBg" data-cat="'+c.id+'" data-bg="'+o[0]+'" aria-pressed="'+((o[0]==="1")===catBg(c.id))+'">'+o[1]+'</button>').join("")+'</div>':"")+
       (c.id!=="hytta"?'<div class="labopts"><span class="hint small">Syns på kartan:</span>'+[["all","Alltid"],["near","Bara när man zoomat in"]].map(o=>'<button class="chip sm" data-act="setVis" data-cat="'+c.id+'" data-vis="'+o[0]+'" aria-pressed="'+(o[0]===catVis(c.id))+'">'+o[1]+'</button>').join("")+'</div>':"")+
       '<div class="labopts"><span class="hint small">Namnet syns:</span>'+LAB_OPTS.map(o=>'<button class="chip sm" data-act="setLab" data-cat="'+c.id+'" data-lab="'+o[0]+'" aria-pressed="'+(o[0]===catLabId(c.id))+'">'+o[1]+'</button>').join("")+'</div></div>';}).join("");
-  return '<h2>Symboler på kartan</h2><p class="hint">Välj symbol för varje typ av plats, om den hör till skidåkningen eller är annat, om symbolen ska ha bakgrund, om den bara ska synas när man zoomat in, och när namnet ska synas. Skidåkning får runda symboler och kursiva namn, annat får rundade fyrkanter och raka namn. ”När man zoomar in” är samma som för officiella namn. Ändringen syns direkt för dig, och för alla när du sparar.</p>'+rows+
+  const segRow='<div class="symcat"><div class="symhead"><span class="legend" style="padding:0;margin:0"><span class="segsw"></span></span><b>Segment</b></div><div class="labopts"><span class="hint small">Syns på kartan:</span>'+[["all","Alltid"],["near","Bara när man zoomat in"]].map(o=>'<button class="chip sm" data-act="setVis" data-cat="segment" data-vis="'+o[0]+'" aria-pressed="'+(o[0]===catVis("segment"))+'">'+o[1]+'</button>').join("")+'</div></div>';
+  return '<h2>Symboler på kartan</h2><p class="hint">Välj symbol för varje typ av plats, om den hör till skidåkningen eller är annat, om symbolen ska ha bakgrund, om den bara ska synas när man zoomat in, och när namnet ska synas. Skidåkning får runda symboler och kursiva namn, annat får rundade fyrkanter och raka namn. ”När man zoomar in” är samma som för officiella namn. Ändringen syns direkt för dig, och för alla när du sparar.</p>'+segRow+rows+
     '<div class="btns"><button class="btn primary" data-act="symDone">Klar</button></div>';
 },
 unsaved(){
@@ -2257,7 +2268,7 @@ const ACT={
     state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();layoutDirty=true;rebuildPins();refreshSheet();},
   setBg(b){const cat=b.dataset.cat,k="bg:"+cat,on=b.dataset.bg==="1";const o=Object.assign({},curSyms());if(on===((CAT[cat]||{}).bg!==false))delete o[k];else o[k]=on?"1":"0";
     state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();for(const [,n] of poiNodes)n._key="";rebuildPins();layoutDirty=true;requestRender();refreshSheet();},
-  setVis(b){const cat=b.dataset.cat,k="vis:"+cat,v=b.dataset.vis;const o=Object.assign({},curSyms());if(v===((CAT[cat]||{}).vis||"all"))delete o[k];else o[k]=v;
+  setVis(b){const cat=b.dataset.cat,k="vis:"+cat,v=b.dataset.vis;const o=Object.assign({},curSyms());if(v===visDef(cat))delete o[k];else o[k]=v;
     state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();layoutDirty=true;requestRender();refreshSheet();},
   togKey(b){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));sheet.data.key=on;},
   setGrp(b){const cat=b.dataset.cat,g=b.dataset.grp,k="grp:"+cat;const o=Object.assign({},curSyms());if(g===(CAT[cat].grp||"other"))delete o[k];else o[k]=g;
@@ -2904,7 +2915,7 @@ function pickTap(ix,iy){
 }
 function pickLines(){const N=getNet();return pick&&N?chainLines(pick.segs,N).lines:[];}
 function updatePickBar(){if(!pick)return;const L=pickLines(),m=L.reduce((a,f)=>a+polyLenFlat(f),0)*unitM(),n=pick.segs.length;
-  $("#pkDist").textContent=fmtDist(m);$("#pkHint").textContent=n?(n===1?"1 bit vald":n+" bitar valda")+" · tryck igen för att ta bort en bit":"Tryck på spårbitarna som hör till sträckan.";
+  $("#pkDist").textContent=fmtDist(m);$("#pkHint").textContent=n?(n===1?"1 bit vald":n+" bitar valda")+" · tryck igen för att ta bort en bit":"Tryck på spårbitarna som hör till segmentet.";
   $("#pkUndo").disabled=!pick.hist.length;$("#pkDone").disabled=!n;}
 function pickDone(){
   if(!pick||!pick.segs.length)return;const L=pickLines(),mid=stretchMid(L)||[0,0],segs=pick.segs.map(q=>[r05(q[0]),r05(q[1]),q[2]]),id=pick.id;endPick();
@@ -3254,7 +3265,7 @@ function climbLeft(p,along){if(!p)return null;let i=0;while(i<p.d.length-1&&p.d[
    Many candidates are scored and the best three that differ from each other are shown. */
 const ROUND_COLS=["#1463D6","#E0218A","#14853B"];
 let roundRes=null,roundSel=0;
-const WANTS=[["selfie","📸 Många selfieställen"],["fika","☕ Fika på vägen"],["stars","★ Stjärnmärkta spår"],["klassiker","🏷️ Hagströms klassiker"],["climb","⛰️ Tuffa uppförsbackar"],["down","🛷 Långa utförslöpor"],["nowarn","⚠️ Undvik varningar"]];
+const WANTS=[["selfie","📸 Många selfieställen"],["fika","☕ Fika på vägen"],["stars","★ Stjärnmärkta spår"],["klassiker","🏷️ Hagströms segment"],["climb","⛰️ Tuffa uppförsbackar"],["down","🛷 Långa utförslöpor"],["nowarn","⚠️ Undvik varningar"]];
 function roundOpts(){const o=Object.assign({start:"hytta",by:"km",km:10,min:60,hill:50,want:[]},state.round||{});if(!Array.isArray(o.want))o.want=[];if(o.fika&&!o.want.includes("fika"))o.want.push("fika");return o;}
 const isDefName=it=>!it.name||it.name===(CAT[it.cat]||{}).n||/^dags för selfie/i.test(it.name);
 function setRoundOpts(p){state.round=Object.assign(roundOpts(),p);commit();}
@@ -3443,7 +3454,7 @@ function roundSheet(d){
 }
 /* a line of what the round offers */
 function roundTags(c){const t=[];const ns=c.see.length;if(ns)t.push("📸 "+(ns===1?"1 selfieställe":ns+" selfieställen"));for(const it of c.fika)t.push("☕ "+it.name);
-  if(c.str&&c.str.length)t.push("🏷️ "+(c.str.length===1?c.str[0].name:c.str.length+" klassiker"));if(c.steep>=30)t.push("⛰️ "+Math.round(c.steep)+" m brant uppför");if(c.longDn>=30)t.push("🛷 "+Math.round(c.longDn)+" m utför");
+  if(c.str&&c.str.length)t.push("🏷️ "+(c.str.length===1?c.str[0].name:c.str.length+" segment"));if(c.steep>=30)t.push("⛰️ "+Math.round(c.steep)+" m brant uppför");if(c.longDn>=30)t.push("🛷 "+Math.round(c.longDn)+" m utför");
   if(c.warn&&c.warn.length)t.push("⚠️ "+(c.warn.length===1?"1 varning":c.warn.length+" varningar"));return t.length?'<p class="hint small rpass">'+esc(t.join(" · "))+'</p>':"";}
 /* what you pass, in order: named stretches you ski along and named places close to the line */
 function alongList(flat){
@@ -3476,7 +3487,7 @@ function alongHtml(flat,startName,loop){
   let h='<details class="alongd"'+(alongOpen?" open":"")+'><summary>Längs vägen <small>'+n+(n===1?" ställe":" ställen")+'</small></summary><ol class="along">';
   if(startName)h+='<li><span class="km">0</span><span>Start vid '+esc(startName)+'</span></li>';
   for(const e of L.slice(0,24)){if(startName&&e.it.cat==="hytta"&&(e.d<300||tot-e.d<300))continue;
-    h+='<li><span class="km">'+(e.kind==="str"?fmtKm(e.d)+"–"+fmtKm(e.d2):fmtKm(e.d))+'</span><span>'+icon(e.it)+esc(e.it.name)+(e.kind==="str"?' <small>sträcka</small>':"")+'</span></li>';}
+    h+='<li><span class="km">'+(e.kind==="str"?fmtKm(e.d)+"–"+fmtKm(e.d2):fmtKm(e.d))+'</span><span>'+icon(e.it)+esc(e.it.name)+(e.kind==="str"?' <small>segment</small>':"")+'</span></li>';}
   if(startName&&loop)h+='<li><span class="km">'+fmtKm(tot)+'</span><span>Tillbaka vid '+esc(startName)+'</span></li>';
   return h+'</ol><p class="hint small">Kilometer från start.</p></details>';
 }

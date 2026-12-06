@@ -6,12 +6,12 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 
 - **Tryck på en plats**, en triangel eller ett namn för att läsa mer. Håll fingret på kartan för att lägga till en egen plats.
 - **Tryck på ett rött spår** för att se hur långt det är mellan korsningarna, och vad andra tycker om biten.
-- **Betyg och kommentarer** (1–5 ★) på platser, sträckor och spårbitar. Det kräver lösenordet från Gustav.
-- **Ny sträcka:** rita med fingret eller Apple Pencil längs ett spår. Linjen läggs automatiskt på spåret.
+- **Betyg och kommentarer** (1–5 ★) på platser, segment och spårbitar. Det kräver lösenordet från Gustav.
+- **Nytt segment:** tryck på spårbitarna som hör till en namngiven del av spåret. Segment får en mörk kant längs spåret och syns när man zoomat in.
 - **Röd ruta högst upp** betyder att du har ändringar som bara syns för dig. Tryck **Spara för alla**.
 - **Spårstatus** öppnar sporet.no med dagens preppestatus.
 - Filtrera med lagerknappen: bara ★4 och uppåt, avstånd mellan korsningar, vem som lagt till. Rita turer under *Rutter* och spela in turer under *Åk*.
-- **Generera runda** (under *Rutter*): välj längd eller tid, hur kuperat det får vara och vad du vill ha längs vägen (selfieställen, fika, stjärnmärkta spår, Hagströms klassiker, tuffa uppförsbackar, långa utförslöpor, undvik varningar), så föreslår kartan tre slingor från hyttan, din position eller en punkt du pekar ut. Varje runda visar en lista över det du passerar, i ordning med kilometer.
+- **Generera runda** (under *Rutter*): välj längd eller tid, hur kuperat det får vara och vad du vill ha längs vägen (selfieställen, fika, stjärnmärkta spår, Hagströms segment, tuffa uppförsbackar, långa utförslöpor, undvik varningar), så föreslår kartan tre slingor från hyttan, din position eller en punkt du pekar ut. Varje runda visar en lista över det du passerar, i ordning med kilometer.
 - **Höjdprofil och tid** på rutter, spårbitar och medan du åker, räknat med ditt tempo (Lugnt med barn, Normalt, Träning – går att ändra).
 - **Vintersport på TV:** TV-knappen visar dagens världscup i längdskidor och skidskytte med svenska tider, och de närmaste tävlingsdagarna. Tablån ligger i `tv.json` och uppdateras för hand.
 - **Terrängskuggning** gör backar och dalar lättare att se. Slå av och på under lagerknappen.
@@ -29,7 +29,7 @@ Bakgrundskarta, terrängskuggning och höjddata © [Kartverket](https://www.kart
 
 ## Filer
 - `index.html` – appen.
-- `platser.json` – platser, sträckor och ändringar av spåren. Uppdateras direkt från appen. Ladda inte upp den för hand.
+- `platser.json` – platser, segment och ändringar av spåren. Uppdateras direkt från appen. Ladda inte upp den för hand.
 - `omdomen.json` – betyg och kommentarer. Skapas av appen första gången någon sätter ett betyg.
 - `bidrag.json` – skapas av appen när admin slår på lösenordet. Innehåller nyckeln krypterad med lösenordet.
 - `rutter.json` – delade rutter.
