@@ -11,8 +11,9 @@ Längdskidkarta över Sjusjøen med Hagströms mycket officiella namn, ställen 
 - **Röd ruta högst upp** betyder att du har ändringar som bara syns för dig. Tryck **Spara för alla**.
 - **Spårstatus** öppnar sporet.no med dagens preppestatus.
 - Filtrera med lagerknappen: bara ★4 och uppåt, avstånd mellan korsningar, vem som lagt till. Rita turer under *Rutter* och spela in turer under *Åk*.
-- **Skapa runda** (under *Rutter*): välj längd eller tid, hur kuperat det får vara och om du vill fika, så föreslår kartan tre slingor från hyttan, din position eller en punkt du pekar ut.
+- **Generera runda** (under *Rutter*): välj längd eller tid, hur kuperat det får vara och vad du vill ha längs vägen (selfieställen, fika, stjärnmärkta spår, Hagströms klassiker, tuffa uppförsbackar, långa utförslöpor, undvik varningar), så föreslår kartan tre slingor från hyttan, din position eller en punkt du pekar ut. Varje runda visar en lista över det du passerar, i ordning med kilometer.
 - **Höjdprofil och tid** på rutter, spårbitar och medan du åker, räknat med ditt tempo (Lugnt med barn, Normalt, Träning – går att ändra).
+- **Vintersport på TV:** TV-knappen visar dagens världscup i längdskidor och skidskytte med svenska tider, och de närmaste tävlingsdagarna. Tablån ligger i `tv.json` och uppdateras för hand.
 - **Väder** vid hyttan: knappen med sol och moln. Timme för timme i dag och i morgon, och de kommande dagarna.
 - **Offline:** kartan fungerar utan täckning. Lägg den gärna på hemskärmen och ladda ner hela området under Inställningar → Offline. Det du sparar utan täckning skickas av sig själv när du får nät.
 
@@ -31,5 +32,6 @@ Bakgrundskarta och höjddata © [Kartverket](https://www.kartverket.no/) (CC BY 
 - `omdomen.json` – betyg och kommentarer. Skapas av appen första gången någon sätter ett betyg.
 - `bidrag.json` – skapas av appen när admin slår på lösenordet. Innehåller nyckeln krypterad med lösenordet.
 - `rutter.json` – delade rutter.
+- `tv.json` – tablå för längd och skidskytte på TV, sammanställd för hand ur SVT:s och Viaplays tablåer.
 - `hojd.json` – höjder längs spåren från Kartverket, gjord en gång av *Actions → Höjddata för spåren* (`tools/hojd.py`). Spår som ritas senare får sina höjder direkt från Kartverket när de visas.
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` – gör att kartan fungerar offline och kan läggas på hemskärmen.
