@@ -1,0 +1,19 @@
+name: TV-tider
+# Uppdaterar tv.json en gång i veckan med världscupen i längd och skidskytte tre veckor framåt.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tv
+  cancel-in-progress: false
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Titta på källorna
+        run: python3 tools/tv_probe.py
