@@ -89,6 +89,12 @@ body.ride #statusBtn,body.planning #statusBtn,body.pen #statusBtn,body.picking #
 .poi.s-tri .mk,.poi.s-diamond .mk{width:21px;height:19px;margin:-11px 0 0 -10.5px;border:none;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .poi.s-diamond .mk{width:22px;height:22px;margin:-11px 0 0 -11px}
 .poi.s-tri .mk svg,.poi.s-diamond .mk svg{display:block;width:100%;height:100%}
+.poi.nobg .mk{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important}
+.poi.nobg .mk svg{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff)}
+.poi.nobg.s-glyph .mk svg{width:21px;height:21px}
+.poi.nobg.s-tri .mk,.poi.nobg.s-diamond .mk{filter:none}
+.poi.nobg.s-emoji .mk{font-size:19px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}
+.poi.sel.nobg .mk{filter:drop-shadow(0 0 2px var(--gps)) drop-shadow(0 0 2px var(--gps))}
 .poi.s-bare .mk{width:24px;height:24px;margin:-12px 0 0 -12px;border:none;border-radius:0;background:none;box-shadow:none}
 .poi.s-bare .mk svg{display:block;width:100%;height:100%}
 .poi.sel.s-bare .mk{box-shadow:none;filter:drop-shadow(0 0 2px var(--gps)) drop-shadow(0 0 2px var(--gps))}
@@ -551,9 +557,9 @@ const CATS=[
   {id:"namn",n:"Hagströms mycket officiella namn",s:"Officiella namn",c:"#3A2FD0",sym:"dot",lab:"zoom",grp:"ski"},
   {id:"ort",n:"Ortnamn",s:"Ortnamn",c:"#4A3B2C",admin:true},
   {id:"koll",n:"Ställen att ha koll på",s:"Ha koll på",c:"#F07800",sym:"eye",lab:"zoom"},
-  {id:"varning",n:"Varning",c:"#D7261E",sym:"tri",lab:"tap",grp:"ski"},
-  {id:"vagpass",n:"Vägpassage",c:"#596159",sym:"gaskidor",lab:"tap",grp:"ski",dn:"Här bör man ta av sig skidorna och gå."},
-  {id:"vagbom",n:"Vägbom",c:"#D7261E",sym:"vagbom",lab:"tap",grp:"ski"},
+  {id:"varning",n:"Varning",c:"#D7261E",sym:"tri",lab:"tap",grp:"ski",vis:"near"},
+  {id:"vagpass",n:"Vägpassage",c:"#596159",sym:"gaskidor",lab:"tap",grp:"ski",vis:"near",bg:false,dn:"Här bör man ta av sig skidorna och gå."},
+  {id:"vagbom",n:"Vägbom",c:"#D7261E",sym:"vagbom",lab:"tap",grp:"ski",vis:"near"},
   {id:"selfie",n:"Dags för selfie",s:"Selfie",e:"📷",c:"#2B2B2B",icon:true,sym:"emoji",lab:"far"},
   {id:"birken",n:"Birkenspåret",c:"#F02BC8",lineOnly:true,grp:"ski"},
   {id:"fika",n:"Fika & mat",e:"☕",c:"#8A5A2B",icon:true,sym:"emoji",lab:"far"},
@@ -790,14 +796,23 @@ const SYMS={
   sang:{n:"Säng",t:"glyph",g:G("M3.4 18.6V6.6M3.4 14.6h17.2v4M20.6 14.6v-2.4a2.6 2.6 0 0 0-2.6-2.6h-7v5")+'<circle cx="7" cy="11.6" r="1.9" fill="#fff"/>'},
   vagor:{n:"Vågor",t:"glyph",g:G("M2.6 9.2c1.9-1.7 3.3-1.7 5 0s3.3 1.7 4.9 0 3.3-1.7 5 0 3 1.7 4.9 0M2.6 15c1.9-1.7 3.3-1.7 5 0s3.3 1.7 4.9 0 3.3-1.7 5 0 3 1.7 4.9 0")},
   kite:{n:"Kitesurf",t:"glyph",g:G("M3.8 9.6C6 4.4 18 4.4 20.2 9.6")+'<path d="M3.8 9.6 11 18.4M20.2 9.6 13 18.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>'+G("M7.4 20.4h9.2")},
-  gaskidor:{n:"Går med skidorna (bara symbol)",t:"bare",d:"M12.9 7.6 11.3 13.6l-2.9 6.4M11.3 13.6l3.3 2.4.4 4M12.6 9l3 2.6M5.2 14.2 20.4 3.6",head:[13.4,4.4]},
+  gaskidor:{n:"Går med skidorna",t:"glyph",g:'<circle cx="13.4" cy="4.4" r="2" fill="#fff"/>'+G("M12.9 7.6 11.3 13.6l-2.9 6.4M11.3 13.6l3.3 2.4.4 4M12.6 9l3 2.6")+'<path d="M5.2 14.2 20.4 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'},
   vagbom:{n:"Vägbom",t:"glyph",g:G("M5.4 6.6v13.6M3 20.2h4.8")+'<rect x="5.4" y="8.4" width="15.8" height="4.4" rx="1" fill="#fff"/><path d="M9.6 8.6 7.8 12.6M13.6 8.6l-1.8 4M17.6 8.6l-1.8 4" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"/>'},
   emoji:{n:"Emoji",t:"emoji"}
 };
 const SYM_ORDER=["dot","tri","gaskidor","vagbom","diamond","eye","info","excl","star","flag","heart","snow","fjall","kamera","kaffe","vagn","gym","wc","buss","sang","vagor","kite","p","nal","emoji"];
 function curSyms(){return state.sym||DATA.sym||{};}
+/* with a disc/triangle/square behind the symbol, or just the symbol itself */
+function catBg(catId){const v=curSyms()["bg:"+catId];return v==="0"?false:v==="1"?true:(CAT[catId]||{}).bg!==false;}
+/* some markers only show when you are fairly close (warnings, road crossings, barriers) */
+const NEAR_S=1.15;
+function catVis(catId){const v=curSyms()["vis:"+catId];return v==="near"||v==="all"?v:((CAT[catId]||{}).vis||"all");}
 function catSym(catId){const c=CAT[catId]||CAT.ovrigt;let s=curSyms()[catId]||c.sym||"dot";if(!SYMS[s]||(s==="emoji"&&!c.e))s=c.sym&&(c.sym!=="emoji"||c.e)?c.sym:"dot";return s;}
-function symInner(sym,c){const S=SYMS[sym]||SYMS.dot;
+function symInner(sym,c,bare){const S=SYMS[sym]||SYMS.dot;
+  if(bare){/* just the symbol, in the category colour with a thin white edge */
+    if(S.t==="tri"||S.t==="diamond")return '<svg viewBox="0 0 24 24"><path d="M12 4v9.5" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="12" cy="19" r="3.4" fill="#fff"/><path d="M12 4v9.5" stroke="'+c.c+'" stroke-width="3.6" stroke-linecap="round"/><circle cx="12" cy="19" r="2.2" fill="'+c.c+'"/></svg>';
+    if(S.t==="glyph"){const g=S.g.replace(/var\(--c\)/g,"#__W").replace(/#fff/g,c.c).replace(/#__W/g,"#fff");return '<svg viewBox="0 0 24 24">'+g+'</svg>';}
+    if(S.t==="emoji")return c.e||"";}
   if(S.t==="tri")return '<svg viewBox="0 0 24 22"><path d="M12 1.8 22.6 20.2H1.4z" fill="'+c.c+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.8v6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.5" fill="#fff"/></svg>';
   if(S.t==="diamond")return '<svg viewBox="0 0 24 24"><path d="M12 1.6 22.4 12 12 22.4 1.6 12z" fill="'+c.c+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 7.4v5.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.4" fill="#fff"/></svg>';
   if(S.t==="glyph")return '<svg viewBox="0 0 24 24">'+S.g+'</svg>';
@@ -805,8 +820,9 @@ function symInner(sym,c){const S=SYMS[sym]||SYMS.dot;
   if(S.t==="bare")return '<svg viewBox="0 0 24 24"><path d="'+S.d+'" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+S.head[0]+'" cy="'+S.head[1]+'" r="3.1" fill="#fff"/><path d="'+S.d+'" fill="none" stroke="#596159" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+S.head[0]+'" cy="'+S.head[1]+'" r="2" fill="#596159"/></svg>';
   if(S.t==="emoji")return c.e||"";return "";}
 /* a symbol drawn outside the map (legend, lists, the symbol picker) */
-function symPreview(catId,sym,grp){const c=CAT[catId]||CAT.ovrigt;if(catId==="hytta")sym="emoji";sym=sym||catSym(catId);const S=SYMS[sym]||SYMS.dot;
-  return '<span class="symp"><span class="poi s-'+(catId==="hytta"?"hytta":S.t)+' '+catId+' grp-'+(grp||catGrp(catId))+'" style="--c:'+c.c+'"><i class="mk">'+symInner(sym,c)+'</i></span></span>';}
+function symPreview(catId,sym,grp,bare){const c=CAT[catId]||CAT.ovrigt;if(catId==="hytta")sym="emoji";sym=sym||catSym(catId);const S=SYMS[sym]||SYMS.dot;
+  const nb=catId!=="hytta"&&S.t!=="dot"&&(bare!=null?bare:!catBg(catId));
+  return '<span class="symp"><span class="poi s-'+(catId==="hytta"?"hytta":S.t)+' '+catId+' grp-'+(grp||catGrp(catId))+(nb?" nobg":"")+'" style="--c:'+c.c+'"><i class="mk">'+symInner(sym,c,nb)+'</i></span></span>';}
 /* a single place can have its own symbol (Kiwi gets a cart); otherwise its category's */
 function itemSym(it){const s=it.sym,c=CAT[it.cat]||CAT.ovrigt;return s&&SYMS[s]&&(s!=="emoji"||c.e)?s:catSym(it.cat);}
 function pinKind(it){if(it.cat==="hytta")return "hytta";if(it.cat==="ort")return "ort";return (SYMS[itemSym(it)]||SYMS.dot).t;}
@@ -825,12 +841,13 @@ function rebuildPins(){
   for(const it of ITEMS){
     if(!hasPin(it))continue;ids.add(it.id);
     let n=poiNodes.get(it.id);const c=catOf(it),k=pinKind(it),sym=itemSym(it),av=avgRating(it.id);
-    const key=[it.cat,it.name,av.toFixed(2),sym,catGrp(it.cat),it.key?1:0].join("|");
+    const nb=k!=="hytta"&&k!=="ort"&&k!=="dot"&&!catBg(it.cat);
+    const key=[it.cat,it.name,av.toFixed(2),sym,catGrp(it.cat),it.key?1:0,nb?1:0].join("|");
     if(!n){n=document.createElement("div");pinsEl.appendChild(n);poiNodes.set(it.id,n);n._key="";}
     if(n._key!==key){
       n._key=key;n._w=0;
-      n.className="poi s-"+k+" "+it.cat+" grp-"+catGrp(it.cat)+(it.key?" key":"");n.style.setProperty("--c",c.c);
-      n.innerHTML='<i class="mk">'+(k==="hytta"?c.e:symInner(sym,c))+'</i>'+(av>=4&&k!=="ort"?'<span class="st">★'+fmtAvg(av)+'</span>':"")+'<b class="lb">'+esc(it.name||c.n)+'</b>';
+      n.className="poi s-"+k+" "+it.cat+" grp-"+catGrp(it.cat)+(it.key?" key":"")+(nb?" nobg":"");n.style.setProperty("--c",c.c);
+      n.innerHTML='<i class="mk">'+(k==="hytta"?c.e:symInner(sym,c,nb))+'</i>'+(av>=4&&k!=="ort"?'<span class="st">★'+fmtAvg(av)+'</span>':"")+'<b class="lb">'+esc(it.name||c.n)+'</b>';
       n._lb=n.querySelector(".lb");
     }
     n.classList.toggle("sel",it.id===selectedId);
@@ -844,7 +861,7 @@ function mkRadius(it){const k=pinKind(it);if(it.key&&view.s<KEY_DOT_S&&k!=="hytt
 /* which names are worth showing at this zoom: less text when zoomed out */
 /* key destinations: names show earlier, and zoomed far out the symbol turns into a small dot instead of vanishing */
 function wantLabel(it,s){const l=catLab(it),k=it.key;return l==="always"||(l==="zoom"&&s>=(k?0.3:0.75))||(l==="far"&&s>=(k?0.35:1.8))||(l==="tap"&&k&&s>=0.6);}
-function pinVisible(it,s){return it.key||!(catLab(it)==="far"&&s<0.55);}
+function pinVisible(it,s){if(catVis(it.cat)==="near"&&s<NEAR_S)return false;return it.key||!(catLab(it)==="far"&&s<0.55);}
 const LINE_FONT='italic 800 12.5px "Overpass",system-ui,sans-serif',LINE_FONT_OTHER='700 12px "Overpass",system-ui,sans-serif';
 const lineFont=it=>catGrp(it.cat)==="ski"?LINE_FONT:LINE_FONT_OTHER;
 let lineTexts=[];
@@ -1970,8 +1987,10 @@ syms(){
     return '<div class="symcat"><div class="symhead">'+symPreview(c.id)+'<b>'+esc(catShort(c))+'</b>'+(cur!==c.sym?' <button class="lnk" data-act="setSym" data-cat="'+c.id+'" data-sym="'+c.sym+'">Återställ</button>':"")+'</div><div class="symopts">'+
       SYM_ORDER.filter(k=>k!=="emoji"||c.e).map(k=>'<button class="symopt" data-act="setSym" data-cat="'+c.id+'" data-sym="'+k+'" aria-pressed="'+(k===cur)+'" title="'+esc(SYMS[k].n)+'" aria-label="'+esc(SYMS[k].n)+'">'+symPreview(c.id,k)+'</button>').join("")+'</div>'+
       '<div class="labopts"><span class="hint small">Hör till:</span>'+[["ski","⛷ Skidåkning"],["other","☕ Annat"]].map(o=>'<button class="chip sm" data-act="setGrp" data-cat="'+c.id+'" data-grp="'+o[0]+'" aria-pressed="'+(o[0]===catGrp(c.id))+'">'+o[1]+'</button>').join("")+'</div>'+
+      (c.id!=="hytta"&&SYMS[cur]&&SYMS[cur].t!=="dot"?'<div class="labopts"><span class="hint small">Bakgrund:</span>'+[["1","Med bakgrund"],["0","Bara symbolen"]].map(o=>'<button class="chip sm" data-act="setBg" data-cat="'+c.id+'" data-bg="'+o[0]+'" aria-pressed="'+((o[0]==="1")===catBg(c.id))+'">'+o[1]+'</button>').join("")+'</div>':"")+
+      (c.id!=="hytta"?'<div class="labopts"><span class="hint small">Syns på kartan:</span>'+[["all","Alltid"],["near","Bara när man zoomat in"]].map(o=>'<button class="chip sm" data-act="setVis" data-cat="'+c.id+'" data-vis="'+o[0]+'" aria-pressed="'+(o[0]===catVis(c.id))+'">'+o[1]+'</button>').join("")+'</div>':"")+
       '<div class="labopts"><span class="hint small">Namnet syns:</span>'+LAB_OPTS.map(o=>'<button class="chip sm" data-act="setLab" data-cat="'+c.id+'" data-lab="'+o[0]+'" aria-pressed="'+(o[0]===catLabId(c.id))+'">'+o[1]+'</button>').join("")+'</div></div>';}).join("");
-  return '<h2>Symboler på kartan</h2><p class="hint">Välj symbol för varje typ av plats, om den hör till skidåkningen eller är annat, och när namnet ska synas. Skidåkning får runda symboler och kursiva namn, annat får rundade fyrkanter och raka namn. ”När man zoomar in” är samma som för officiella namn. Ändringen syns direkt för dig, och för alla när du sparar.</p>'+rows+
+  return '<h2>Symboler på kartan</h2><p class="hint">Välj symbol för varje typ av plats, om den hör till skidåkningen eller är annat, om symbolen ska ha bakgrund, om den bara ska synas när man zoomat in, och när namnet ska synas. Skidåkning får runda symboler och kursiva namn, annat får rundade fyrkanter och raka namn. ”När man zoomar in” är samma som för officiella namn. Ändringen syns direkt för dig, och för alla när du sparar.</p>'+rows+
     '<div class="btns"><button class="btn primary" data-act="symDone">Klar</button></div>';
 },
 unsaved(){
@@ -2236,6 +2255,10 @@ const ACT={
     state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();for(const [,n] of poiNodes)n._key="";rebuildPins();refreshSheet();},
   setLab(b){const cat=b.dataset.cat,lab=b.dataset.lab,k="lab:"+cat;const o=Object.assign({},curSyms());if(lab===CAT[cat].lab)delete o[k];else o[k]=lab;
     state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();layoutDirty=true;rebuildPins();refreshSheet();},
+  setBg(b){const cat=b.dataset.cat,k="bg:"+cat,on=b.dataset.bg==="1";const o=Object.assign({},curSyms());if(on===((CAT[cat]||{}).bg!==false))delete o[k];else o[k]=on?"1":"0";
+    state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();for(const [,n] of poiNodes)n._key="";rebuildPins();layoutDirty=true;requestRender();refreshSheet();},
+  setVis(b){const cat=b.dataset.cat,k="vis:"+cat,v=b.dataset.vis;const o=Object.assign({},curSyms());if(v===((CAT[cat]||{}).vis||"all"))delete o[k];else o[k]=v;
+    state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();layoutDirty=true;requestRender();refreshSheet();},
   togKey(b){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));sheet.data.key=on;},
   setGrp(b){const cat=b.dataset.cat,g=b.dataset.grp,k="grp:"+cat;const o=Object.assign({},curSyms());if(g===(CAT[cat].grp||"other"))delete o[k];else o[k]=g;
     state.sym=JSON.stringify(o)===JSON.stringify(DATA.sym||{})?null:o;commit();for(const [,n] of poiNodes)n._key="";rebuildPins();refreshSheet();},
