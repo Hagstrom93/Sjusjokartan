@@ -1,9 +1,15 @@
 name: TV-tider
-# Uppdaterar tv.json en gång i veckan med världscupen i längd och skidskytte tre veckor framåt.
+# Uppdaterar tv.json varje måndag morgon med världscupen i längd och skidskytte tre veckor framåt.
+# Kan också köras för hand: Actions → TV-tider → Run workflow.
 on:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
+    inputs:
+      dry:
+        description: "Bara provkör (spara inget)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -15,5 +21,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Titta på källorna
-        run: python3 tools/tv_probe.py
+      - name: Hämta tider
+        run: python3 tools/tv.py
+        env:
+          TV_DRY: ${{ inputs.dry && '1' || '' }}
+      - name: Spara tv.json
+        if: ${{ !inputs.dry }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898599+github-actions[bot]@users.noreply.github.com"
+          git add tv.json
+          git diff --cached --quiet && { echo "Ingen ändring"; exit 0; }
+          git commit -m "TV-tider för de kommande tre veckorna"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
