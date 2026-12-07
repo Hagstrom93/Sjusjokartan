@@ -1,9 +1,9 @@
 {
 "v": 2,
-"updated": "2026-12-06",
+"updated": "2026-12-07",
 "auto": true,
-"from": "2026-12-06",
-"to": "2026-12-27",
+"from": "2026-12-07",
+"to": "2026-12-28",
 "note": "Längd: starttider från FIS (svensk tid), sänds på Viaplay. Skidskytte: SVT:s sändningstider. Uppdateras automatiskt varje vecka.",
 "links": [
 [
@@ -20,42 +20,6 @@
 ]
 ],
 "e": [
-{
-"d": "2026-12-06",
-"t": "10.30",
-"s": "langd",
-"n": "Skiathlon 20 km, herrar",
-"p": "Trondheim",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0014/results-pda.htm"
-},
-{
-"d": "2026-12-06",
-"t": "11.30",
-"end": "12.45",
-"s": "skidskytte",
-"n": "Stafett, damer",
-"p": "Hochfilzen",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-06",
-"t": "12.30",
-"s": "langd",
-"n": "Skiathlon 20 km, damer",
-"p": "Trondheim",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0013/results-pda.htm"
-},
-{
-"d": "2026-12-06",
-"t": "14.15",
-"end": "15.35",
-"s": "skidskytte",
-"n": "Stafett, herrar",
-"p": "Hochfilzen",
-"ch": "SVT1 / SVT Play"
-},
 {
 "d": "2026-12-10",
 "t": "14.05",
