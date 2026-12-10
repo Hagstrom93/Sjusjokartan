@@ -30,8 +30,7 @@ export async function who(request, env) {
 /* a simple brake on guessing: per running instance, at most 8 wrong tries per address in 10 minutes */
 const tries = new Map();
 function braked(ip) { const now = Date.now(), t = (tries.get(ip) || []).filter(x => now - x < 600000); tries.set(ip, t); return t.length >= 8; }
-export async function onRequest({ request, env, params }) {
-  const path = [].concat(params.path || []).join("/");
+export async function api(request, env, path) {
   const configured = !!(env.SJUSJO_LOSENORD && names(env).length);
   if (path === "me" && request.method === "GET") {
     const n = configured ? await who(request, env) : null;
