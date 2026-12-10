@@ -965,7 +965,7 @@ const KV_LO=11,KV_MAX=17;
 /* terrain shading: Kartverket's hillshade from the national height model (WMS), one 256 px image per map tile */
 const HS_URL=(z,x,y)=>{const o=20037508.342789244,s=2*o/Math.pow(2,z),f=v=>v.toFixed(2);
   return "https://wms.geonorge.no/skwms1/wms.hoyde-dtm-nhm-25833?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=NHM_DTM_25833:skyggerelieff&STYLES=&CRS=EPSG:3857&BBOX="+f(x*s-o)+","+f(o-(y+1)*s)+","+f((x+1)*s-o)+","+f(o-y*s)+"&WIDTH=256&HEIGHT=256&FORMAT=image/png&v=2";};
-const shadeOn=()=>state.filter.shade!==false;
+const shadeOn=()=>state.filter.shade===true; /* off unless switched on */
 /* how strongly: the slopes here are gentle, so the shading is exaggerated (contrast k) and laid on once or twice */
 const SHADE_LV={latt:{k:5,p:2,n:"Lätt"},tydlig:{k:7,p:2,n:"Tydlig"},kraftig:{k:8,p:3,n:"Kraftig"}};
 const shadeLv=()=>SHADE_LV[state.filter.shadeLv]||SHADE_LV.tydlig;
@@ -1930,8 +1930,8 @@ filter(){
   '<label class="toggle"><span>Röda skidspår</span><input type="checkbox" data-tog="trails" '+(f.trails?"checked":"")+'></label>'+
   '<label class="toggle"><span>Avstånd mellan korsningar</span><input type="checkbox" data-tog="dist" '+(f.dist?"checked":"")+'></label>'+
   '<div class="toggle"><span>Bakgrundskarta</span><span class="chips" style="margin:0"><button class="chip" data-act="setBase" data-base="topograatone" aria-pressed="'+(f.base!=="topo")+'">Gråtone</button><button class="chip" data-act="setBase" data-base="topo" aria-pressed="'+(f.base==="topo")+'">Färg</button></span></div>'+
-  '<label class="toggle"><span>Terrängskuggning</span><input type="checkbox" data-tog="shade" '+(f.shade!==false?"checked":"")+'></label>'+
-  (f.shade!==false?'<div class="toggle"><span>Skuggningens styrka</span><span class="chips" style="margin:0">'+Object.entries(SHADE_LV).map(([k,v])=>'<button class="chip" data-act="setShade" data-lv="'+k+'" aria-pressed="'+(shadeLv()===v)+'">'+v.n+'</button>').join("")+'</span></div>':"")+
+  '<label class="toggle"><span>Terrängskuggning</span><input type="checkbox" data-tog="shade" '+(f.shade===true?"checked":"")+'></label>'+
+  (f.shade===true?'<div class="toggle"><span>Skuggningens styrka</span><span class="chips" style="margin:0">'+Object.entries(SHADE_LV).map(([k,v])=>'<button class="chip" data-act="setShade" data-lv="'+k+'" aria-pressed="'+(shadeLv()===v)+'">'+v.n+'</button>').join("")+'</span></div>':"")+
   '<div class="btns"><button class="btn" data-act="filterAll">Visa allt</button><button class="btn" data-act="filterNone">Dölj alla platser</button><button class="btn primary" data-act="filterDone">Klar</button></div>'+
   '<p class="hint small">Visar '+ITEMS.filter(isShown).length+' av '+ITEMS.length+' platser.</p>';
 },
@@ -3743,7 +3743,7 @@ function loginHtml(compact){
 function authTidyForm(){
   if(!AUTH.supported||isAdmin())return;
   const n=$("#cName"),p=$("#cPw");
-  if(AUTH.name){if(n){n.value=AUTH.name;const f=n.closest(".field");if(f)f.hidden=true;}if(p){p.value=contribMe().pw||"";const f=p.closest(".field");if(f)f.hidden=true;}}
+  if(AUTH.name){if(n){n.value=AUTH.name;const f=n.closest(".field");if(f)f.hidden=true;}if(p&&contribMe().pw){p.value=contribMe().pw;const f=p.closest(".field");if(f)f.hidden=true;}}
 }
 
 /* ---------- start ---------- */

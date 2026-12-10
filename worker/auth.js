@@ -1,9 +1,9 @@
 /* Inloggning till kartan: ett namn ur listan SJUSJO_NAMN och det gemensamma lösenordet SJUSJO_LOSENORD.
    Båda ställs in hos Cloudflare (Settings → Variables and Secrets), aldrig i koden.
    GET  /api/me      → {ok:true,name} eller {ok:false,names:[…]}
-   POST /api/login   {name,password} → sätter en kaka som gäller 30 dagar
+   POST /api/login   {name,password} → sätter en kaka som gäller i ett halvår
    POST /api/logout  → tar bort kakan */
-const DAYS = 30, COOKIE = "sj";
+const DAYS = 183, COOKIE = "sj"; /* about six months */
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
