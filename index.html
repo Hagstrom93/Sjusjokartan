@@ -2119,7 +2119,7 @@ kalib(){
     :'<p class="hint">Välj ett lösenord och ge det till familj och vänner. De anger det plus sitt namn när de sparar en plats.</p><label class="field"><span>Lösenord</span><input id="cNewPw" type="text" autocomplete="off" placeholder="minst 6 tecken"></label><div class="btns"><button class="btn primary" data-act="contribOn">Slå på</button></div>'):"";
   const contribUser=!gh&&contribOn()?'<h3>Spara för alla</h3><p class="hint">'+(me.name?"Du sparar som <b>"+esc(me.name)+"</b>.":"När du sparar en ny plats frågar kartan efter ditt namn och lösenordet.")+'</p>'+pwHint()+(me.pw||me.name?'<div class="btns"><button class="btn" data-act="contribForget">Glöm namn och lösenord</button></div>':""):"";
   const loginBox=AUTH.supported?'<h3>Inloggning</h3>'+loginHtml(false):"";
-  const ghHtml=loginBox+contribAdmin+(AUTH.supported?"":contribUser)+(gh?'<h3>Admin</h3><label class="field"><span>Ditt namn på betyg och kommentarer</span><input id="admName" maxlength="40" value="'+esc(adminName())+'"></label><div class="btns"><button class="btn" data-act="admNameSave">Spara namnet</button><button class="btn" data-act="openSyms">Symboler på kartan</button></div>':'<details><summary>Admin (för den som sköter kartan)</summary>')+(gh?'<div class="status ok">Kopplad till <b>'+esc(gh.repo)+'</b>. Knappen <b>Spara för alla</b> skriver direkt till GitHub.</div><div class="btns"><button class="btn danger" data-act="ghForget">Ta bort nyckeln från den här enheten</button></div>':
+  const ghHtml=loginBox+contribAdmin+(AUTH.supported&&!AUTH.guest?"":contribUser)+(gh?'<h3>Admin</h3><label class="field"><span>Ditt namn på betyg och kommentarer</span><input id="admName" maxlength="40" value="'+esc(adminName())+'"></label><div class="btns"><button class="btn" data-act="admNameSave">Spara namnet</button><button class="btn" data-act="openSyms">Symboler på kartan</button></div>':'<details><summary>Admin (för den som sköter kartan)</summary>')+(gh?'<div class="status ok">Kopplad till <b>'+esc(gh.repo)+'</b>. Knappen <b>Spara för alla</b> skriver direkt till GitHub.</div><div class="btns"><button class="btn danger" data-act="ghForget">Ta bort nyckeln från den här enheten</button></div>':
     '<p class="hint">Med en GitHub-nyckel sparar du ändringar för alla med en knapp. Nyckeln sparas bara på den här enheten och syns aldrig på sidan.</p>'+
     '<label class="field"><span>Repo (användarnamn/repo)</span><input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gustav/sjusjokartan" value="'+esc(ghGuess())+'"></label>'+
     '<label class="field"><span>Nyckel (fine-grained token)</span><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>'+
@@ -2253,10 +2253,7 @@ const ACT={
     const out=await contribSave(list,nm,pw);if(out){if(out.length===1)openItem(out[0],true);else openSheet("platser");}},
   contribOn(){contribEnable($("#cNewPw").value);},
   contribOff(b){armConfirm(b,"Tryck igen för att stänga av",()=>contribDisable());},
-  authLogin(){const n=$("#lgName"),p=$("#lgPw");if(!n||!n.value){toast("Välj ditt namn.");return;}if(!p||!p.value){toast("Skriv lösenordet.");return;}
-    /* keep what was typed in the form behind the login box */
-    const keep={};for(const id of ["omdText","pinName","pinNote","planName","planNote","rNote"]){const el=document.getElementById(id);if(el)keep[id]=el.value;}
-    AUTH.pick=n.value;authLogin(n.value,p.value).then(ok=>{if(!ok)return;refreshSheet();for(const id in keep){const el=document.getElementById(id);if(el)el.value=keep[id];}});},
+  authReload(){location.reload();},
   authLogout(){authLogout();},
   contribForget(){try{localStorage.removeItem(LS_CONTRIB);}catch(e){}refreshSheet();toast("Namn och lösenord är glömda på den här enheten.");},
   togBy(b){const f=state.filter,k=b.dataset.by;f.byOff=(f.byOff||[]).includes(k)?f.byOff.filter(x=>x!==k):(f.byOff||[]).concat(k);commit();rebuildPins();requestRender();refreshSheet();},
@@ -3700,50 +3697,35 @@ function updateTvBtn(){const b=document.getElementById("tvBtn");if(!b)return;con
    Den inloggade sparar för alla med sitt namn, och ser det som ligger under privat/.
    Där kartan ligger utan inloggning (GitHub Pages, lokalt) finns inget /api, och då gäller det gamla bidragslösenordet. */
 const LS_AUTH="sjusjokartan:inlogg";
-const AUTH=(()=>{try{return Object.assign({supported:false,name:null,names:[]},JSON.parse(localStorage.getItem(LS_AUTH))||{});}catch(e){return {supported:false,name:null,names:[]};}})();
-function saveAuth(){try{localStorage.setItem(LS_AUTH,JSON.stringify({supported:AUTH.supported,name:AUTH.name,names:AUTH.names}));}catch(e){}}
+const AUTH=(()=>{try{return Object.assign({supported:false,name:null,guest:false},JSON.parse(localStorage.getItem(LS_AUTH))||{});}catch(e){return {supported:false,name:null,names:[]};}})();
+function saveAuth(){try{localStorage.setItem(LS_AUTH,JSON.stringify({supported:AUTH.supported,name:AUTH.name,guest:AUTH.guest}));}catch(e){}}
 async function authCheck(){
   if(location.protocol==="file:")return;
   try{const r=await fetch("api/me",{cache:"no-store",credentials:"same-origin"});
-    if(!/json/.test(r.headers.get("content-type")||"")){AUTH.supported=false;AUTH.name=null;}
-    else{const j=await r.json();AUTH.supported=true;AUTH.configured=j.configured!==false;AUTH.name=j.ok?j.name:null;if(Array.isArray(j.names))AUTH.names=j.names;}
+    if(!/json/.test(r.headers.get("content-type")||"")){AUTH.supported=false;AUTH.name=null;AUTH.guest=false;}
+    else{const j=await r.json();AUTH.supported=true;AUTH.configured=j.configured!==false;AUTH.name=j.ok?j.name:null;AUTH.guest=!!(j.ok&&j.guest);}
   }catch(e){return;} /* no coverage: keep what we knew */
-  /* logged out elsewhere (or the password changed): forget what the login gave */
-  if(AUTH.supported&&!AUTH.name&&contribMe().viaLogin)setContribMe({pw:"",viaLogin:false});
+  /* a guest, or logged out elsewhere: forget what a family login gave */
+  if(AUTH.supported&&(!AUTH.name||AUTH.guest)&&contribMe().viaLogin)setContribMe({pw:"",viaLogin:false});
   saveAuth();refreshSheet();updateUnsaved();
 }
-const loginNeeded=()=>AUTH.supported&&!AUTH.name&&!isAdmin();
-async function authLogin(name,pw){
-  try{const r=await fetch("api/login",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({name,password:pw})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok){toast(j.error||"Det gick inte att logga in.",4000);return false;}
-    AUTH.name=j.name;saveAuth();
-    /* the same password opens the key for saving to everyone */
-    setContribMe({name:j.name,pw,viaLogin:true});
-    await loadContrib();
-    if(contribOn()){try{await openKey(pw,CONTRIB);}catch(e){toast("Inloggad! Men sparandet för alla är låst med ett annat lösenord – säg till Gustav.",6000);return true;}}
-    toast("Inloggad som "+j.name+".");return true;
-  }catch(e){toast("Ingen kontakt. Prova igen när du har täckning.",4000);return false;}
-}
+/* the whole site is behind the login now, so inside the map you are always logged in */
+const loginNeeded=()=>false;
 async function authLogout(){
   try{await fetch("api/logout",{method:"POST",credentials:"same-origin"});}catch(e){}
-  AUTH.name=null;saveAuth();setContribMe({pw:"",viaLogin:false});CONTRIB=null;refreshSheet();updateUnsaved();toast("Utloggad.");
+  AUTH.name=null;AUTH.guest=false;saveAuth();setContribMe({pw:"",viaLogin:false});location.reload();
 }
 function loginHtml(compact){
-  if(!AUTH.supported)return "";
-  if(AUTH.name)return compact?"":'<div class="status ok">Inloggad som <b>'+esc(AUTH.name)+'</b>. Du sparar för alla med ditt namn.</div><div class="btns"><button class="btn" data-act="authLogout">Logga ut</button></div>';
-  if(AUTH.configured===false)return compact?"":'<p class="hint">Inloggningen är inte inställd än.</p>';
-  const opts=AUTH.names.map(n=>'<option'+(n===AUTH.pick?" selected":"")+'>'+esc(n)+'</option>').join("");
-  return (compact?'<p class="hint">Logga in för att spara för alla.</p>':'<p class="hint">Logga in för att spara platser, betyg och rundor för alla.</p>')+
-    '<label class="field"><span>Namn</span><select id="lgName"><option value="">Välj ditt namn</option>'+opts+'</select></label>'+
-    '<label class="field"><span>Lösenord</span><input id="lgPw" type="password" autocomplete="current-password" placeholder="Fått av Gustav"></label>'+
-    '<div class="btns"><button class="btn primary" data-act="authLogin">Logga in</button></div>';
+  if(!AUTH.supported||compact)return "";
+  if(!AUTH.name)return '<p class="hint">Inloggningen har gått ut.</p><div class="btns"><button class="btn primary" data-act="authReload">Logga in igen</button></div>';
+  return '<div class="status ok">Inloggad som <b>'+esc(AUTH.name)+'</b>.'+(AUTH.guest?' Vill du spara något för alla skriver du ditt namn och lösenordet du fått av Gustav.':' Du sparar för alla med ditt namn.')+'</div><div class="btns"><button class="btn" data-act="authLogout">Logga ut</button></div>';
 }
-/* forms that ask for name and password: the login answers both */
+/* forms that ask for name and password: a family login answers both, a guest types them */
 function authTidyForm(){
-  if(!AUTH.supported||isAdmin())return;
+  if(!AUTH.supported||isAdmin()||!AUTH.name||AUTH.guest)return;
   const n=$("#cName"),p=$("#cPw");
-  if(AUTH.name){if(n){n.value=AUTH.name;const f=n.closest(".field");if(f)f.hidden=true;}if(p&&contribMe().pw){p.value=contribMe().pw;const f=p.closest(".field");if(f)f.hidden=true;}}
+  if(n){n.value=AUTH.name;const f=n.closest(".field");if(f)f.hidden=true;}
+  if(p&&contribMe().pw){p.value=contribMe().pw;const f=p.closest(".field");if(f)f.hidden=true;}
 }
 
 /* ---------- start ---------- */

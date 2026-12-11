@@ -33,7 +33,7 @@ Bakgrundskarta, terrängskuggning och höjddata © [Kartverket](https://www.kart
 - `omdomen.json` – betyg och kommentarer. Skapas av appen första gången någon sätter ett betyg.
 - `rutter.json` – delade rutter.
 - `privat/` – sådant som bara inloggade ser, t.ex. `bidrag.json` (krypterad nyckel för att spara för alla).
-- `worker/` och `wrangler.jsonc` – Cloudflare Worker som visar kartan och sköter inloggningen: namn ur listan `SJUSJO_NAMN` och lösenordet `SJUSJO_LOSENORD`, båda inställda hos Cloudflare. `.assetsignore` håller koden och verktygen utanför sajten.
+- `worker/` och `wrangler.jsonc` – Cloudflare Worker: hela kartan ligger bakom en inloggningssida. Familjen loggar in med förnamn (listan `SJUSJO_NAMN`) och det gemensamma lösenordet `SJUSJO_LOSENORD`, gäster med användarnamnet Gäst och `SJUSJO_GASTLOSEN`. Allt ställs in hos Cloudflare. `.assetsignore` håller koden och verktygen utanför sajten.
 - `tv.json` – tablå för längd och skidskytte på TV, sammanställd för hand ur SVT:s och Viaplays tablåer.
 - `hojd.json` – höjder längs spåren från Kartverket, gjord en gång av *Actions → Höjddata för spåren* (`tools/hojd.py`). Spår som ritas senare får sina höjder direkt från Kartverket när de visas.
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` – gör att kartan fungerar offline och kan läggas på hemskärmen.

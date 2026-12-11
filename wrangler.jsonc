@@ -1,5 +1,5 @@
-// Cloudflare Worker för kartan. Lösenord och namn ställs in hos Cloudflare
-// (Settings → Variables and Secrets): SJUSJO_LOSENORD (Secret) och SJUSJO_NAMN (Text).
+// Cloudflare Worker för kartan. Hela sidan kräver inloggning. Ställs in hos Cloudflare
+// (Settings → Variables and Secrets): SJUSJO_NAMN (Text), SJUSJO_LOSENORD (Secret), SJUSJO_GASTLOSEN (Secret).
 {
   "name": "sjusjokartan",
   "main": "worker/index.js",
@@ -7,7 +7,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/privat/*"]
+    "run_worker_first": true
   },
   "keep_vars": true
 }
