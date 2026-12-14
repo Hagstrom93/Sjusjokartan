@@ -1,9 +1,9 @@
 {
 "v": 2,
-"updated": "2026-12-07",
+"updated": "2026-12-14",
 "auto": true,
-"from": "2026-12-07",
-"to": "2026-12-28",
+"from": "2026-12-14",
+"to": "2027-01-04",
 "note": "Längd: starttider från FIS (svensk tid), sänds på Viaplay. Skidskytte: SVT:s sändningstider. Uppdateras automatiskt varje vecka.",
 "links": [
 [
@@ -21,148 +21,79 @@
 ],
 "e": [
 {
-"d": "2026-12-10",
-"t": "14.05",
-"end": "15.45",
-"s": "skidskytte",
-"n": "Sprint, damer",
-"p": "Annecy",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-11",
-"t": "14.05",
-"end": "16.40",
-"s": "skidskytte",
-"n": "Sprint, herrar",
-"p": "Annecy",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-11",
-"t": "16.00",
+"d": "2027-01-01",
+"t": "02.15",
 "s": "langd",
-"n": "Teamsprint fristil, kval, damer",
-"p": "Davos",
+"n": "Sprint klassiskt, final, damer",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0020/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0026/results-pda.htm"
 },
 {
-"d": "2026-12-11",
-"t": "16.00",
+"d": "2027-01-01",
+"t": "11.45",
 "s": "langd",
-"n": "Teamsprint fristil, kval, herrar",
-"p": "Davos",
+"n": "Sprint klassiskt, kval, herrar",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0021/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0024/results-pda.htm"
 },
 {
-"d": "2026-12-11",
-"t": "18.00",
+"d": "2027-01-01",
+"t": "11.45",
 "s": "langd",
-"n": "Teamsprint fristil, herrar",
-"p": "Davos",
+"n": "Sprint klassiskt, kval, damer",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0023/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0581/results-pda.htm"
 },
 {
-"d": "2026-12-11",
-"t": "18.00",
+"d": "2027-01-01",
+"t": "14.15",
 "s": "langd",
-"n": "Teamsprint fristil, damer",
-"p": "Davos",
+"n": "Sprint klassiskt, final, herrar",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0022/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0025/results-pda.htm"
 },
 {
-"d": "2026-12-12",
-"t": "12.15",
-"end": "13.00",
-"s": "skidskytte",
-"n": "Jaktstart, damer",
-"p": "Annecy",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-12",
-"t": "14.30",
+"d": "2027-01-02",
+"t": "10.25",
 "s": "langd",
-"n": "Sprint fristil, kval, herrar",
-"p": "Davos",
+"n": "Masstart 20 km klassiskt, damer",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0017/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0027/results-pda.htm"
 },
 {
-"d": "2026-12-12",
-"t": "14.30",
+"d": "2027-01-02",
+"t": "14.15",
 "s": "langd",
-"n": "Sprint fristil, kval, damer",
-"p": "Davos",
+"n": "Masstart 20 km klassiskt, herrar",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0016/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0028/results-pda.htm"
 },
 {
-"d": "2026-12-12",
-"t": "14.45",
-"end": "15.30",
-"s": "skidskytte",
-"n": "Jaktstart, herrar",
-"p": "Annecy",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-12",
-"t": "17.00",
+"d": "2027-01-03",
+"t": "13.20",
 "s": "langd",
-"n": "Sprint fristil, final, herrar",
-"p": "Davos",
+"n": "Jaktstart 15 km fristil, damer",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0019/results-pda.htm"
+"live": "https://live.fis-ski.com/cc-0029/results-pda.htm"
 },
 {
-"d": "2026-12-12",
-"t": "17.00",
+"d": "2027-01-03",
+"t": "15.30",
 "s": "langd",
-"n": "Sprint fristil, final, damer",
-"p": "Davos",
+"n": "Jaktstart 15 km fristil, herrar",
+"p": "Les Rousses",
 "ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0018/results-pda.htm"
-},
-{
-"d": "2026-12-13",
-"t": "11.00",
-"s": "langd",
-"n": "Heatmasstart 5 km fristil, herrar",
-"p": "Davos",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0015/results-pda.htm"
-},
-{
-"d": "2026-12-13",
-"t": "12.15",
-"end": "13.00",
-"s": "skidskytte",
-"n": "Masstart, damer",
-"p": "Annecy",
-"ch": "SVT1 / SVT Play"
-},
-{
-"d": "2026-12-13",
-"t": "14.00",
-"s": "langd",
-"n": "Heatmasstart 5 km fristil, damer",
-"p": "Davos",
-"ch": "Viaplay",
-"live": "https://live.fis-ski.com/cc-0580/results-pda.htm"
-},
-{
-"d": "2026-12-13",
-"t": "14.45",
-"end": "15.30",
-"s": "skidskytte",
-"n": "Masstart, herrar",
-"p": "Annecy",
-"ch": "SVT1 / SVT Play"
+"live": "https://live.fis-ski.com/cc-0030/results-pda.htm"
 }
+],
+"warn": [
+"SVT gav inga sändningar i fönstret"
 ]
 }
