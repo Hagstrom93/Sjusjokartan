@@ -1,9 +1,9 @@
 {
 "v": 2,
-"updated": "2026-12-14",
+"updated": "2026-12-21",
 "auto": true,
-"from": "2026-12-14",
-"to": "2027-01-04",
+"from": "2026-12-21",
+"to": "2027-01-11",
 "note": "Längd: starttider från FIS (svensk tid), sänds på Viaplay. Skidskytte: SVT:s sändningstider. Uppdateras automatiskt varje vecka.",
 "links": [
 [
@@ -91,6 +91,114 @@
 "p": "Les Rousses",
 "ch": "Viaplay",
 "live": "https://live.fis-ski.com/cc-0030/results-pda.htm"
+},
+{
+"d": "2027-01-05",
+"t": "13.15",
+"s": "langd",
+"n": "Masstart 15 km klassiskt, herrar",
+"p": "Oberstdorf",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0031/results-pda.htm"
+},
+{
+"d": "2027-01-05",
+"t": "15.40",
+"s": "langd",
+"n": "Masstart 15 km klassiskt, damer",
+"p": "Oberstdorf",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0582/results-pda.htm"
+},
+{
+"d": "2027-01-06",
+"t": "13.00",
+"s": "langd",
+"n": "Heatmasstart 5 km fristil, damer",
+"p": "Oberstdorf",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0032/results-pda.htm"
+},
+{
+"d": "2027-01-06",
+"t": "15.30",
+"s": "langd",
+"n": "Heatmasstart 5 km fristil, herrar",
+"p": "Oberstdorf",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0033/results-pda.htm"
+},
+{
+"d": "2027-01-08",
+"t": "13.00",
+"s": "langd",
+"n": "Skiathlon 15 km, damer",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0583/results-pda.htm"
+},
+{
+"d": "2027-01-08",
+"t": "15.30",
+"s": "langd",
+"n": "Skiathlon 15 km, herrar",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0034/results-pda.htm"
+},
+{
+"d": "2027-01-09",
+"t": "12.30",
+"s": "langd",
+"n": "Sprint fristil, kval, damer",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0035/results-pda.htm"
+},
+{
+"d": "2027-01-09",
+"t": "12.30",
+"s": "langd",
+"n": "Sprint fristil, kval, herrar",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0036/results-pda.htm"
+},
+{
+"d": "2027-01-09",
+"t": "15.00",
+"s": "langd",
+"n": "Sprint fristil, final, herrar",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0038/results-pda.htm"
+},
+{
+"d": "2027-01-09",
+"t": "15.00",
+"s": "langd",
+"n": "Sprint fristil, final, damer",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0037/results-pda.htm"
+},
+{
+"d": "2027-01-10",
+"t": "12.35",
+"s": "langd",
+"n": "Masstart 10 km fristil, herrar",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0040/results-pda.htm"
+},
+{
+"d": "2027-01-10",
+"t": "15.40",
+"s": "langd",
+"n": "Masstart 10 km fristil, damer",
+"p": "Val di Fiemme",
+"ch": "Viaplay",
+"live": "https://live.fis-ski.com/cc-0039/results-pda.htm"
 }
 ],
 "warn": [
