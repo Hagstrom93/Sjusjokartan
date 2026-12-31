@@ -36,4 +36,5 @@ Bakgrundskarta, terrängskuggning och höjddata © [Kartverket](https://www.kart
 - `worker/` och `wrangler.jsonc` – Cloudflare Worker: hela kartan ligger bakom en inloggningssida. Familjen loggar in med förnamn (listan `SJUSJO_NAMN`) och det gemensamma lösenordet `SJUSJO_LOSENORD`, gäster med användarnamnet Gäst och `SJUSJO_GASTLOSEN`. Allt ställs in hos Cloudflare. `.assetsignore` håller koden och verktygen utanför sajten.
 - `tv.json` – tablå för längd och skidskytte på TV, sammanställd för hand ur SVT:s och Viaplays tablåer.
 - `hojd.json` – höjder längs spåren från Kartverket, gjord en gång av *Actions → Höjddata för spåren* (`tools/hojd.py`). Spår som ritas senare får sina höjder direkt från Kartverket när de visas.
+- `privat/garmin/Sjusjokartan.img` – spåren, segmenten och platserna som en genomskinlig karta för Garmin-klockor. Byggs om automatiskt av *Actions → Garmin-karta* (`tools/garmin/`, mkgmap) när platser.json eller appen ändras. Instruktioner finns under Inställningar → Garmin-klocka i appen.
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` – gör att kartan fungerar offline och kan läggas på hemskärmen.

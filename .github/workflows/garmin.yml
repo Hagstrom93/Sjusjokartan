@@ -33,7 +33,6 @@ jobs:
       - name: Gör Garmin-kartan
         run: |
           mkdir -p build-garmin/img
-          java -jar "$MKGMAP" --output-dir=build-garmin/typtest --family-id=6324 --product-id=1 tools/garmin/sjusjo-typ.txt
           java -Xmx2g -jar "$MKGMAP" --output-dir=build-garmin/img \
             --mapname=63240001 --family-id=6324 --product-id=1 \
             --family-name="Sjusjoen by Hagstrom" --series-name="Sjusjoen by Hagstrom" --description="Sjusjoen by Hagstrom" \
