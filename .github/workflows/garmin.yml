@@ -33,9 +33,18 @@ jobs:
       - name: Gör Garmin-kartan
         run: |
           mkdir -p build-garmin/img
-          printf 'handlers=java.util.logging.ConsoleHandler\njava.util.logging.ConsoleHandler.level=ALL\n.level=INFO\n' > /tmp/log.props
-          java -Dlog.config=/tmp/log.props -jar "$MKGMAP" --output-dir=build-garmin/typtest --family-id=6324 --product-id=1 tools/garmin/sjusjo-typ.txt 2>&1 | grep -iv "^INFO\|FINE" | head -30 || true
-          java -Dlog.config=/tmp/log.props -jar "$MKGMAP" --output-dir=build-garmin/notyp --mapname=63240002 --family-id=6324 --code-page=1252 --style-file=tools/garmin/style build-garmin/sjusjo.osm 2>&1 | grep -i "severe\|error\|exception" | head -30 || true
+          python3 - <<'PY'
+          t=open('tools/garmin/sjusjo-typ.txt',encoding='utf-8').read()
+          blocks=t.split('[end]')
+          v={'a_nocomment':'\n'.join(l for l in t.splitlines() if not l.startswith(';')),
+             'b_iddraw':blocks[0]+'[end]'+blocks[1]+'[end]\n',
+             'c_idonly':blocks[0]+'[end]\n',
+             'd_line1':blocks[0]+'[end]'+blocks[2]+'[end]\n',
+             'e_bitmap':blocks[0]+'[end]'+blocks[4]+'[end]\n',
+             'f_ascii':t.encode('ascii','replace').decode()}
+          for k,x in v.items(): open('/tmp/'+k+'.txt','w',encoding='cp1252',errors='replace').write(x)
+          PY
+          for k in a_nocomment b_iddraw c_idonly d_line1 e_bitmap f_ascii; do echo "== $k"; java -jar "$MKGMAP" --output-dir=/tmp/o_$k --family-id=6324 --product-id=1 /tmp/$k.txt 2>&1 | grep -v "Time\|version\|taken" ; done
           java -Xmx2g -jar "$MKGMAP" --output-dir=build-garmin/img \
             --mapname=63240001 --family-id=6324 --product-id=1 \
             --family-name="Sjusjoen by Hagstrom" --series-name="Sjusjoen by Hagstrom" --description="Sjusjoen by Hagstrom" \
