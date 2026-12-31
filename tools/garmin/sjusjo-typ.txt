@@ -1,0 +1,48 @@
+; Färger på Garmin-kartan: röda spår som i appen, orange för spår som spåras sällan, rosa streckad Birken.
+[_id]
+FID=6324
+ProductCode=1
+CodePage=1252
+[end]
+
+[_drawOrder]
+Type=0x01,1
+[end]
+
+[_line]
+Type=0x16
+UseOrientation=Y
+LineWidth=3
+BorderWidth=1
+Xpm="0 0 2 0"
+"1 c #E3261C"
+"2 c #FFFFFF"
+String1=0x04,Skidspar
+String2=0x06,Skidspår
+[end]
+
+[_line]
+Type=0x0a
+UseOrientation=Y
+LineWidth=2
+BorderWidth=1
+Xpm="0 0 2 0"
+"1 c #F08A5D"
+"2 c #FFFFFF"
+String1=0x04,Sparas sallan
+String2=0x06,Spåras sällan / transit
+[end]
+
+[_line]
+Type=0x1c
+UseOrientation=Y
+Xpm="16 4 2 1"
+"! c #E040A0"
+". c none"
+"!!!!!!!!!......."
+"!!!!!!!!!......."
+"!!!!!!!!!......."
+"!!!!!!!!!......."
+String1=0x04,Birken
+String2=0x06,Birken
+[end]

@@ -405,6 +405,9 @@ body.pen #unsaved,body.planning #unsaved,body.ride #unsaved,body.picking #unsave
 .legend .segsw{display:inline-block;width:30px;height:9px;border-radius:5px;background:#E8261C;box-shadow:0 0 0 2.5px #262B27;margin:0 12px 0 3px;vertical-align:middle;flex:none}
 .logbox{margin:10px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
 .logbox .hint{margin-top:0}
+.howto{margin:8px 0}
+.howto summary{cursor:pointer;font-weight:700;padding:6px 0}
+.howto .steps li{margin:4px 0}
 .alongd{margin:10px 0 4px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 .alongd summary{cursor:pointer;font-weight:800;font-size:16px;padding:11px 0;list-style:none;display:flex;align-items:center;gap:8px}
 .alongd summary::-webkit-details-marker{display:none}
@@ -1613,7 +1616,16 @@ function savePlan(name,share,localOnly,note){
 }
 function xesc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 const GPXH='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Sjusjoen by Hagström" xmlns="http://www.topografix.com/GPX/1/1">\n';
-function gpxRoute(r){return GPXH+'<trk><name>'+xesc(r.name)+'</name>\n'+r.segs.map(s=>"<trkseg>\n"+s.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"/>').join("\n")+"\n</trkseg>").join("\n")+"\n</trk>\n</gpx>\n";}
+/* places along a route, for Garmin: name, Garmin symbol, type */
+const GARMIN_CP={fika:["Fika","Restaurant","Food"],varning:["Varning","Danger Area","Danger"],vagpass:["Vägpassage","Crossing","Generic"],vagbom:["Vägbom","Gate","Generic"],selfie:["Selfie","Scenic Area","Generic"],koll:["Koll","Flag, Blue","Generic"],hytta:["Hyttan","Lodge","Generic"]};
+function gpxCourseWpts(r){const pts=[].concat(...r.segs);if(pts.length<2||!T)return "";const um=unitM(),P=pts.map(p=>toPx(p[0],p[1])),out=[];
+  for(const it of ITEMS){const c=GARMIN_CP[it.cat];if(!c||!hasPin(it))continue;let best=1e9,bi=-1;
+    for(let i=0;i<P.length;i++){const d=Math.hypot(P[i][0]-it.x,P[i][1]-it.y);if(d<best){best=d;bi=i;}}
+    if(best*um<=40)out.push([bi,it,c]);}
+  out.sort((a,b)=>a[0]-b[0]);
+  return out.map(([i,it,c])=>{const p=pts[i],nm=it.name&&it.name!==catOf(it).n&&!/^dags för selfie/i.test(it.name)?it.name:c[0];
+    return '<wpt lat="'+p[0]+'" lon="'+p[1]+'"><name>'+xesc(nm.slice(0,30))+'</name>'+(it.note?'<desc>'+xesc(it.note)+'</desc>':"")+'<sym>'+c[1]+'</sym><type>'+c[2]+'</type></wpt>\n';}).join("");}
+function gpxRoute(r){return GPXH+gpxCourseWpts(r)+'<trk><name>'+xesc(r.name)+'</name>\n'+r.segs.map(s=>"<trkseg>\n"+s.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"/>').join("\n")+"\n</trkseg>").join("\n")+"\n</trk>\n</gpx>\n";}
 function gpxTrack(t){return GPXH+'<trk><name>'+xesc(t.name)+'</name>\n'+t.segs.map(s=>"<trkseg>\n"+s.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"><time>'+new Date(p[2]*1000).toISOString()+"</time></trkpt>").join("\n")+"\n</trkseg>").join("\n")+"\n</trk>\n</gpx>\n";}
 function gpxPins(){return GPXH+ITEMS.filter(it=>!it.nopin&&!catOf(it).lineOnly).map(p=>{const ll=toLL(p.x,p.y);return '<wpt lat="'+ll[0].toFixed(6)+'" lon="'+ll[1].toFixed(6)+'"><name>'+xesc(p.name)+"</name>"+(p.note?"<desc>"+xesc(p.note)+"</desc>":"")+"<type>"+xesc(catOf(p).n)+"</type></wpt>";}).join("\n")+"\n</gpx>\n";}
 
@@ -2073,7 +2085,7 @@ rutt(d){
   if(d.editNote)h+='<label class="field"><span>Anteckning</span><textarea id="rNote" maxlength="1000" placeholder="T.ex. bra i medvind, fika vid Kiwi, ta det lugnt i backen ner mot sjön">'+esc(r.note||"")+'</textarea></label><div class="btns"><button class="btn primary" data-act="routeNoteSave" data-id="'+id+'">Spara anteckningen</button><button class="btn" data-act="routeNoteCancel">Avbryt</button></div>';
   else if(r.note)h+='<div class="rnotebox"><b>📝 Anteckning'+(r.by?" från "+esc(r.by):"")+'</b><p>'+esc(r.note).replace(/\n/g,"<br>")+'</p>'+(canNote?'<button class="lnk" data-act="routeNoteEdit">Ändra</button>':"")+'</div>';
   else if(canNote)h+='<div class="btns"><button class="btn" data-act="routeNoteEdit">📝 Skriv en anteckning</button></div>';
-  h+='<div class="btns"><button class="btn'+(act?" primary":"")+'" data-act="routeFollow" data-id="'+id+'">'+(act?"Följs ✓":"Följ")+'</button><button class="btn" data-act="routeShow" data-id="'+id+'">'+(routeShown(r)?"Dölj på kartan":"Visa på kartan")+'</button><button class="btn" data-act="routeExport" data-id="'+id+'">GPX</button>'+
+  h+='<div class="btns"><button class="btn'+(act?" primary":"")+'" data-act="routeFollow" data-id="'+id+'">'+(act?"Följs ✓":"Följ")+'</button><button class="btn" data-act="routeShow" data-id="'+id+'">'+(routeShown(r)?"Dölj på kartan":"Visa på kartan")+'</button><button class="btn" data-act="routeExport" data-id="'+id+'">GPX för Garmin</button>'+
     (canShare?'<button class="btn primary" data-act="routeShare" data-id="'+id+'">Dela med alla</button>':"")+
     (isAdmin()&&r.shared?'<button class="btn" data-act="routeFav" data-id="'+id+'">'+(r.fav?"Ta bort från favoriter":"⭐ Gör till favorit")+'</button>':"")+
     (!r.shared||isAdmin()?'<button class="btn danger" data-act="routeDel" data-id="'+id+'">Ta bort</button>':"")+'</div>';
@@ -2132,7 +2144,7 @@ kalib(){
   '<p class="hint small">Hamnar vägar och sjöar lite bredvid de röda spåren? Justera bakgrundskartan med pilarna tills de stämmer – då blir även din GPS-position rätt.</p>'+
   '<details'+(usingPreset()?"":" open")+'><summary>Referenspunkter ('+P.length+')</summary><ul class="list">'+rows+'</ul></details>'+
   '<details><summary>Så hittar du koordinater</summary><p class="hint">Välj ett tydligt ställe, som en spårkorsning, en bro eller udden på en sjö. Öppna Google Maps, håll fingret på samma ställe tills en nål dyker upp och kopiera siffrorna, till exempel 61.17890, 10.69860. Eller ställ dig på platsen och använd mobilens GPS.</p></details>'+
-  offlineHtml()+
+  offlineHtml()+garminHtml()+
   '<h3>Dina data</h3><p class="hint">Dina platser, ändringar, rutter och turer sparas i den här webbläsaren. Gör gärna en säkerhetskopia ibland.</p><div class="btns"><button class="btn" data-act="backup">Exportera säkerhetskopia</button><button class="btn" data-act="restore">Läs in fil</button>'+(isAdmin()?'<button class="btn" data-act="publish">Publicera för alla…</button>':"")+'</div>'+
   '<p class="hint small">Version 4 · '+ITEMS.length+' platser · data från '+esc(DATA.updated||"")+'</p>';
 },
@@ -2313,7 +2325,7 @@ const ACT={
   goRoutes(){setTab("rutter");},
   planSaveOk(b){if(!plan)return;savePlan($("#planName").value.trim(),false,!!(b&&b.dataset&&b.dataset.local),($("#planNote")||{}).value);},
   planBack(){if(!plan)return;sheet=null;sheetEl.hidden=true;mode="plan";$("#planBar").hidden=false;updatePlanBar();},
-  routeExport(b){const r=routeById(b.dataset.id);if(!r)return;offerDownload(safeName(r.name)+".gpx",gpxRoute(r),"application/gpx+xml");},
+  routeExport(b){const r=routeById(b.dataset.id);if(!r)return;offerDownload(safeName(r.name)+".gpx",gpxRoute(r),"application/gpx+xml");toast("Till klockan: Garmin Connect → Träning → Banor → Importera, och skicka banan till klockan.",6000);},
   routeFollow(b){const r=routeById(b.dataset.id);if(!r)return;if(state.activeRoute===r.id)state.activeRoute=null;else{state.activeRoute=r.id;setRouteShown(r,true);}routeCache=null;commit();buildTracks();refreshSheet();},
   routeShow(b){const r=routeById(b.dataset.id);if(!r)return;setRouteShown(r,!routeShown(r));commit();buildTracks();refreshSheet();},
   routePick(b){const r=routeById(b.dataset.id);if(!r)return;setRouteShown(r,true);commit();buildTracks();if(T)fitSegs(r.segs);openSheet("rutt",{id:r.id});},
@@ -2698,6 +2710,13 @@ const LINK_MAX=6;               /* junction-to-junction links shorter than this 
 function trailsEmpty(){return {add:[],del:[],rare:[]};}
 function curTrails(){return state.trails||DATA.trails||trailsEmpty();}
 function trailsChanged(){NET=null;netVer++;if(STRETCH_READY){resolveStretches();layoutDirty=true;}buildTrails();omdIndexDirty=true;requestRender();updateUnsaved();}
+function garminExport(){const N=getNet();if(!N||!T)return null;const ll=(x,y)=>{const p=toLL(x,y);return [+p[0].toFixed(6),+p[1].toFixed(6)];};
+  const flatLL=f=>{const q=[];for(let k=0;k+1<f.length;k+=2)q.push(ll(f[k],f[k+1]));return q;};
+  const segName=new Map();for(const it of ITEMS)if(it._sids&&it.name&&it.cat!=="birken")for(const sid of it._sids)if(!segName.has(sid))segName.set(sid,it.name);
+  const edges=N.E.map(e=>{const sg=e.seg>=0?N.S[e.seg]:null;return {p:flatLL(e.pts),rare:!!(sg&&sg.rare),name:e.seg>=0?segName.get(e.seg)||"":""};});
+  const lines=ITEMS.filter(it=>it.cat==="birken"&&it._lines&&it._lines.length).map(it=>({cat:it.cat,name:it.name||"Birkebeinerløypa",p:it._lines.map(flatLL)}));
+  const pins=ITEMS.filter(it=>hasPin(it)).map(it=>({cat:it.cat,name:it.name||catOf(it).n,note:it.note||"",ll:ll(it.x,it.y)}));
+  return {edges,lines,pins,updated:DATA.updated||""};}
 function getNet(){
   if(NET)return NET;
   if(!RAWNET){const el=document.getElementById("trailnet");if(!el)return null;try{RAWNET=JSON.parse(el.textContent);}catch(e){return null;}}
@@ -3616,6 +3635,18 @@ async function startDownload(){
 }
 function refreshDl(){const el=document.getElementById("dlProg");if(el&&dl)el.textContent=dl.n+" av "+dl.tot+" kartbitar ("+nf(dl.bytes/1e6,0)+" MB)";}
 async function clearDownload(){try{await caches.delete(TILE_DL);}catch(e){}try{localStorage.removeItem(LS_DL);}catch(e){}refreshSheet();toast("Den nedladdade kartan är borttagen.");}
+/* the map on a Garmin watch: built by tools/garmin (GitHub Actions) whenever places or trails change */
+function garminHtml(){
+  return '<h3>Garmin-klocka</h3><p class="hint">Spåren, segmenten och platserna som en egen karta i klockan, ovanpå klockans vanliga karta. Fungerar på Garmin med kartor, till exempel Forerunner 970.</p>'+
+  '<div class="btns"><a class="btn primary" href="privat/garmin/Sjusjokartan.img" download="Sjusjokartan.img">Ladda ner Garmin-kartan</a></div>'+
+  '<details class="howto"><summary>Så lägger du in den i klockan</summary><ol class="steps">'+
+  '<li>Ladda ner filen på datorn och koppla klockan med laddkabeln.</li>'+
+  '<li>Windows: öppna klockan i Utforskaren. Mac: använd appen OpenMTP (gratis), eftersom Finder inte visar klockan.</li>'+
+  '<li>Kopiera <b>Sjusjokartan.img</b> till mappen <b>GARMIN</b> på klockan och koppla ur.</li>'+
+  '<li>På klockan: Inställningar → Karta → Kartor (Configure Maps), slå på <b>Sjusjoen by Hagstrom</b>.</li>'+
+  '<li>När kartan har ändrats: ladda ner och kopiera filen igen, så ersätts den gamla.</li></ol>'+
+  '<p class="hint small">Vill du följa en runda med avstånd och vägledning: öppna rundan under Rutter, tryck <b>GPX för Garmin</b> och importera filen i Garmin Connect under Träning → Banor → Importera. Fika, varningar och vägpassager längs vägen följer med som punkter.</p></details>';
+}
 function offlineHtml(){
   const info=dlInfo(),can=("caches" in window)&&swAllowed();
   let h='<h3>Offline</h3><p class="hint">Appen, spåren och platserna finns kvar i telefonen även utan täckning. Bakgrundskartan sparas där du har tittat. Ladda gärna ner hela området hemma på wifi.</p>';
@@ -3748,7 +3779,7 @@ if(draft){setTab("rutter",false);startPlan(draft);toast("Din påbörjade rutt ä
 else if(state.pendingRide&&!state.recording){setTab("spar",false);openSheet("rideDone");}
 else if(state.recording){const r=state.recording;if(!r.paused){const seg=r.segs[r.segs.length-1],lp=seg&&seg[seg.length-1];const endT=lp?lp[2]*1000:r.resumedAt;r.activeMs+=Math.max(0,endT-r.resumedAt);r.paused=true;saveLocal();}setTab("spar");toast("Din tur är pausad. Tryck Fortsätt turen för att köra vidare.",4500);}
 else{let seen=false;try{seen=!!localStorage.getItem(LS_INTRO);}catch(e){}if(!seen)openSheet("intro");}
-if(/[?&]test\b/.test(location.search))window.__karta={get state(){return state},roundsWith:(w,km)=>{const r=makeRounds(Object.assign(roundOpts(),{want:w},km?{km,by:"km"}:{}));return r.list?r.list.map(c=>Math.round(c.m)+"m/see"+c.see.length+"/str"+(c.str||[]).length+"/st"+Math.round(c.steep)+"/w"+c.warn.length):r.err;},get items(){return ITEMS},get T(){return T},get view(){return view},toPx:(a,b)=>toPx(a,b),toLL:(x,y)=>toLL(x,y),toScreen:(x,y)=>toScreen(x,y),openItem,get net(){return getNet()},get mode(){return mode},kvCount:()=>({lo:kvNodes.lo.size,hi:kvNodes.hi.size}),trackCount:()=>trackPaths.length,go:(x,y,sc)=>{view=viewAt(x,y,sc,0,W/2,H/2);clampView();layoutDirty=true;render();return toScreen(x,y);},segMid,segStretches,segTitle,get omd(){return OMD},get lineTexts(){return lineTexts},get sheet(){return sheet},avgRating,get rounds(){return roundRes},elevAt:(x,y)=>elevAt(x,y),get hojd(){return HOJD?HOJD.size:0},outbox:()=>outbox(),dlCount:()=>dlTiles().length,get pick(){return pick}};
+if(/[?&]test\b/.test(location.search))window.__karta={get state(){return state},garmin:()=>garminExport(),roundsWith:(w,km)=>{const r=makeRounds(Object.assign(roundOpts(),{want:w},km?{km,by:"km"}:{}));return r.list?r.list.map(c=>Math.round(c.m)+"m/see"+c.see.length+"/str"+(c.str||[]).length+"/st"+Math.round(c.steep)+"/w"+c.warn.length):r.err;},get items(){return ITEMS},get T(){return T},get view(){return view},toPx:(a,b)=>toPx(a,b),toLL:(x,y)=>toLL(x,y),toScreen:(x,y)=>toScreen(x,y),openItem,get net(){return getNet()},get mode(){return mode},kvCount:()=>({lo:kvNodes.lo.size,hi:kvNodes.hi.size}),trackCount:()=>trackPaths.length,go:(x,y,sc)=>{view=viewAt(x,y,sc,0,W/2,H/2);clampView();layoutDirty=true;render();return toScreen(x,y);},segMid,segStretches,segTitle,get omd(){return OMD},get lineTexts(){return lineTexts},get sheet(){return sheet},avgRating,get rounds(){return roundRes},elevAt:(x,y)=>elevAt(x,y),get hojd(){return HOJD?HOJD.size:0},outbox:()=>outbox(),dlCount:()=>dlTiles().length,get pick(){return pick}};
 })();
 
 </script>

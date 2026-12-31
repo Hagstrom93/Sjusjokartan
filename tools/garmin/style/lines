@@ -1,0 +1,4 @@
+# spår, spår som spåras sällan, Birken
+sj=trail      [0x16 resolution 20]
+sj=trail_rare [0x0a resolution 20]
+sj=birken     [0x1c resolution 18]
